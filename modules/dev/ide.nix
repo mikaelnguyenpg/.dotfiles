@@ -2,9 +2,8 @@
 { pkgs, ... }: {
   home.packages = with pkgs; [
     # vimPlugins.LazyVim
-    antigravity-ide
     android-studio
-    devin-desktop
+    # devin-desktop # windsurf
     geany
 
     # (Optional)
