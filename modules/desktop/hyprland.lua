@@ -91,6 +91,8 @@ bind(mod .. " + V", "cliphist list | rofi -dmenu | cliphist decode | wl-copy")
 bind(mod .. " + T", "theme-menu")
 --# Super+Shift+T | Cài đặt wayle (thanh trên)
 bind(mod .. " + SHIFT + T", "wayle panel settings")
+--# Super+W | Chọn wallpaper (waypaper, xem trước bằng hình)
+bind(mod .. " + W", "waypaper")
 --# Super+Shift+N | Wallpaper kế tiếp
 bind(mod .. " + SHIFT + N", "wayle wallpaper next")
 --# Super+Shift+P | Wallpaper trước đó
@@ -106,10 +108,12 @@ bind(mod .. " + N", "notif-mode do-not-disturb")
 --# Super+Alt+N | Bật/tắt thông báo Signal
 bind(mod .. " + ALT + N", "notif-mode mute-signal")
 
---# Super+F | Toàn màn hình
-hl.bind(mod .. " + F", hl.dsp.window.fullscreen())
---# Super+Shift+F | Bật/tắt cửa sổ nổi (floating)
-hl.bind(mod .. " + SHIFT + F", hl.dsp.window.float({ action = "toggle" }))
+--# Super+F | Phóng to cửa sổ (vẫn thấy thanh trên & khoảng cách)
+hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
+--# Super+Shift+F | Toàn màn hình (che cả thanh trên)
+hl.bind(mod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+--# Super+Alt+F | Bật/tắt cửa sổ nổi (floating)
+hl.bind(mod .. " + ALT + F", hl.dsp.window.float({ action = "toggle" }))
 --# Super+P | Pseudo-tile
 hl.bind(mod .. " + P", hl.dsp.window.pseudo())
 
