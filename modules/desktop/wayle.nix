@@ -15,6 +15,58 @@ let
     else pkgs.wayle.overrideAttrs (old: {
       buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.sqlite ];
     });
+
+  # Super+B — chọn kiểu thanh trên. Dùng `wayle config set` (ghi vào
+  # ~/.config/wayle/runtime.toml, đè lên config Nix bên dưới); "Khối" = reset
+  # hết các khoá này về config Nix. Màu vẫn do Super+T / matugen lo.
+  bar-style = pkgs.writeShellScriptBin "bar-style" ''
+    state="${config.xdg.stateHome}/theme"; mkdir -p "$state"
+    keys="location rounding shadow inset-edge inset-ends background-opacity
+          button-variant button-rounding button-bg-opacity padding"
+    reset_all() { for k in $keys; do wayle config reset "bar.$k" >/dev/null 2>&1; done; }
+    set_() { wayle config set "bar.$1" "$2" >/dev/null; }
+
+    apply() {
+      reset_all
+      case "$1" in
+        khoi) ;;  # mặc định: thanh liền mép, icon trong khối màu
+        noi)
+          set_ inset-edge 0.5; set_ inset-ends 1.0; set_ rounding '"full"'
+          set_ shadow '"floating"'; set_ background-opacity 85; set_ button-rounding '"full"' ;;
+        thuoc)
+          set_ inset-edge 0.3; set_ background-opacity 0; set_ button-rounding '"full"'
+          set_ button-variant '"basic"' ;;
+        vuong)
+          set_ inset-edge 0.4; set_ inset-ends 0.8; set_ rounding '"md"'; set_ shadow '"drop"'
+          set_ button-variant '"icon-square"'; set_ button-rounding '"md"' ;;
+        toigian)
+          set_ button-variant '"basic"'; set_ button-bg-opacity 0; set_ background-opacity 60
+          set_ padding 0.2 ;;
+        duoi)
+          apply noi; set_ location '"bottom"'; return ;;
+      esac
+    }
+
+    if [ -n "''${1:-}" ]; then choice_key=$1; else
+      cur=$(cat "$state/bar" 2>/dev/null || echo khoi)
+      mark() { [ "$cur" = "$1" ] && printf '󰄬 ' || printf '   '; }
+      choice=$(printf '%s\n' \
+        "$(mark khoi)󰕮  Khối (mặc định)" \
+        "$(mark noi)󰌨  Nổi, bo tròn" \
+        "$(mark thuoc)󰐂  Viên thuốc" \
+        "$(mark vuong)󰄱  Icon vuông" \
+        "$(mark toigian)󰍴  Tối giản" \
+        "$(mark duoi)󰁅  Nổi, ở dưới" \
+        | rofi -dmenu -i -p "Kiểu thanh" -no-custom -theme-str 'listview { lines: 6; }')
+      case "$choice" in
+        *Khối*) choice_key=khoi ;; *"Nổi, bo"*) choice_key=noi ;; *thuốc*) choice_key=thuoc ;;
+        *vuông*) choice_key=vuong ;; *"Tối giản"*) choice_key=toigian ;; *"ở dưới"*) choice_key=duoi ;;
+        *) exit 0 ;;
+      esac
+    fi
+    apply "$choice_key"
+    echo "$choice_key" > "$state/bar"
+  '';
 in {
   # Gom vài wallpaper vào 1 thư mục để wayle list/cycle được (giữ luôn 3 hình
   # mặc định của Hyprland — wall0/1/2.png, trong đó có hình "cô gái ngồi" —
@@ -36,7 +88,7 @@ in {
   # (giữ auto-retheme matugen, không 2 tool tranh nhau vẽ nền).
   # use_xdg_state: waypaper ghi trạng thái vào ~/.local/state thay vì ghi đè
   # config.ini (file này do Nix quản lý, chỉ đọc).
-  home.packages = [ pkgs.waypaper ];
+  home.packages = [ pkgs.waypaper bar-style ];
   xdg.configFile."waypaper/config.ini".text = ''
     [Settings]
     folder = ${wallpaperBank}
