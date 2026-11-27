@@ -43,16 +43,26 @@ hl.layer_rule({
     match = { namespace = "^(wayle-bar-.*)$" },
     blur  = true,
 })
+-- Noctalia (khi chọn shell "noctalia", xem modules/desktop/shell.nix)
+hl.layer_rule({
+    name  = "noctalia_blur",
+    match = { namespace = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$" },
+    blur  = true,
+})
 
 -------------------
 ---- AUTOSTART ----
 -------------------
 
 hl.on("hyprland.start", function()
-    -- Safety net: wayle/hypridle (home-manager services) chỉ tự start khi
+    -- Safety net: shell/hypridle (home-manager services) chỉ tự start khi
     -- Hyprland được launch qua UWSM (activate graphical-session.target). Nếu
     -- GDM lỡ chọn nhầm entry "Hyprland" thường, start thẳng từng service.
-    hl.exec_cmd("systemctl --user start wayle.service hypridle.service")
+    -- Mỗi unit một lệnh riêng: shell không được chọn thì unit không tồn tại,
+    -- lệnh đó lỗi nhưng không kéo theo các unit khác.
+    hl.exec_cmd("systemctl --user start hypridle.service")
+    hl.exec_cmd("systemctl --user start wayle.service")
+    hl.exec_cmd("systemctl --user start noctalia.service")
     hl.exec_cmd("mako")
     hl.exec_cmd("wl-paste --watch cliphist store")
     hl.exec_cmd("hyprpolkitagent")
@@ -90,15 +100,17 @@ bind(mod .. " + V", "cliphist list | rofi -dmenu | cliphist decode | wl-copy")
 --# Super+T | Đổi theme màu (theo wallpaper / Tokyo Night / Catppuccin / Gruvbox / Nord)
 bind(mod .. " + T", "theme-menu")
 --# Super+B | Đổi kiểu thanh trên (khối / nổi / viên thuốc / icon vuông / tối giản / ở dưới)
-bind(mod .. " + B", "bar-style")
---# Super+Shift+T | Cài đặt wayle (thanh trên)
-bind(mod .. " + SHIFT + T", "wayle panel settings")
+bind(mod .. " + B", "shell-ctl bar-style")
+--# Super+Shift+B | Bật/tắt dock (chỉ Noctalia)
+bind(mod .. " + SHIFT + B", "shell-ctl dock")
+--# Super+Shift+T | Cài đặt thanh trên (wayle / noctalia)
+bind(mod .. " + SHIFT + T", "shell-ctl settings")
 --# Super+W | Chọn wallpaper (waypaper, xem trước bằng hình)
 bind(mod .. " + W", "waypaper")
 --# Super+Shift+N | Wallpaper kế tiếp
-bind(mod .. " + SHIFT + N", "wayle wallpaper next")
+bind(mod .. " + SHIFT + N", "shell-ctl wall-next")
 --# Super+Shift+P | Wallpaper trước đó
-bind(mod .. " + SHIFT + P", "wayle wallpaper previous")
+bind(mod .. " + SHIFT + P", "shell-ctl wall-prev")
 --# Super+Shift+L | Khoá màn hình
 bind(mod .. " + SHIFT + L", "hyprlock")
 -- Lock màn hình trước rồi mới suspend, tránh lộ màn hình vài giây lúc chờ ngủ

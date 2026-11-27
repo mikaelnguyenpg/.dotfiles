@@ -2,6 +2,7 @@
 { ... }: {
   imports = [
     ../desktop/hyprland.nix
+    ../desktop/shell.nix
     ../desktop/wayle.nix
     ../desktop/rofi.nix
     ../desktop/theme.nix

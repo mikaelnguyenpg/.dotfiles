@@ -12,6 +12,36 @@
 let
   cache = "${config.xdg.cacheHome}/theme";
 
+  # Nguồn màu "theo wallpaper" tuỳ shell (modules/desktop/shell.nix):
+  #   wayle    → JSON matugen wayle tự ghi
+  #   noctalia → file text "tên #hex" do template bên dưới sinh ra mỗi lần đổi màu
+  isNoctalia = config.my.desktop.shell == "noctalia";
+  colorsFile =
+    if isNoctalia then "${cache}/noctalia-colors.txt"
+    else "${config.xdg.cacheHome}/wayle/matugen-colors.json";
+  noctaliaTemplate = pkgs.writeText "noctalia-colors.tpl" ''
+    <* for name, value in colors *>
+    {{ name }} {{ value.default.hex }}
+    <* endfor *>
+  '';
+  readColors =
+    if isNoctalia then ''
+      while read -r k v; do
+        [[ "$v" =~ ^#[0-9a-fA-F]{6}$ ]] && C[$k]=$v
+      done < "$src"
+    '' else ''
+      m=$(jq -r '.mode // "dark"' "$src")
+      # Một lần jq: in "tên màu" mỗi dòng; chỉ nhận mã hex hợp lệ.
+      while read -r k v; do
+        [[ "$v" =~ ^#[0-9a-fA-F]{6}$ ]] && C[$k]=$v
+      done < <(jq -r --arg m "$m" '.colors | to_entries[] | "\(.key) \(.value[$m].color)"' "$src")
+    '';
+  # Tên palette builtin của Noctalia tương ứng theme cố định
+  noctaliaScheme = {
+    auto = "wallpaper m3-tonal-spot"; tokyonight = "builtin Tokyo-Night";
+    catppuccin = "builtin Catppuccin"; gruvbox = "builtin Gruvbox"; nord = "builtin Nord";
+  };
+
   # Bảng màu theme cố định: bg bgalt fg muted accent accent2 onaccent urgent | tên theme ghostty
   fixedThemes = {
     tokyonight = { c = "#1a1b26 #24283b #c0caf5 #565f89 #7aa2f7 #bb9af7 #1a1b26 #f7768e"; ghostty = "TokyoNight"; };
@@ -28,7 +58,7 @@ let
     PATH=${lib.makeBinPath [ pkgs.jq pkgs.coreutils pkgs.procps pkgs.gnugrep ]}:$PATH
     state="${config.xdg.stateHome}/theme"
     out="${cache}"
-    json="${config.xdg.cacheHome}/wayle/matugen-colors.json"
+    src="${colorsFile}"
     mkdir -p "$state" "$out"
     mode=$(cat "$state/mode" 2>/dev/null || echo auto)
 
@@ -37,15 +67,9 @@ let
     ${fixedCase}
       *)
         mode=auto
-        [ -r "$json" ] || { echo "theme-sync: chưa có $json"; exit 0; }
-        m=$(jq -r '.mode // "dark"' "$json")
-        # Một lần jq: in "tên màu" mỗi dòng; chỉ nhận mã hex hợp lệ.
+        [ -r "$src" ] || { echo "theme-sync: chưa có $src"; exit 0; }
         declare -A C
-        while read -r k v; do
-          [[ "$v" =~ ^#[0-9a-fA-F]{6}$ ]] && C[$k]=$v
-        done < <(jq -r --arg m "$m" '
-          (.colors | to_entries[] | "\(.key) \(.value[$m].color)"),
-          (.base16 | to_entries[] | "\(.key) \(.value[$m].color)")' "$json")
+    ${readColors}
         bg=''${C[surface]:-#1a1b26};            bgalt=''${C[surface_container_high]:-#24283b}
         fg=''${C[on_surface]:-#c0caf5};         muted=''${C[outline]:-#565f89}
         accent=''${C[primary]:-#7aa2f7};        accent2=''${C[tertiary]:-#bb9af7}
@@ -127,26 +151,38 @@ let
       *) exit 0 ;;
     esac
     echo "$new" > "$state/mode"
+    ${lib.optionalString isNoctalia ''
+      # Thanh Noctalia cũng đổi theo (wayle thì luôn theo wallpaper)
+      case "$new" in
+        ${lib.concatStrings (lib.mapAttrsToList (k: v: "${k}) noctalia msg color-scheme-set ${v} >/dev/null 2>&1 ;; ") noctaliaScheme)}
+      esac
+    ''}
     ${theme-sync}/bin/theme-sync >/dev/null
     ${pkgs.libnotify}/bin/notify-send -a theme -t 2000 "Theme: $new"
   '';
 in {
   home.packages = [ theme-sync theme-menu ];
 
+  # Noctalia: mỗi lần đổi palette thì render template → file màu cho theme-sync
+  programs.noctalia.settings.theme.templates.user.theme_sync = lib.mkIf isNoctalia {
+    input_path = "${noctaliaTemplate}";
+    output_path = "${cache}/noctalia-colors.txt";
+  };
+
   # ghostty nạp file màu SAU config chính ("?" = bỏ qua nếu chưa có file)
   programs.ghostty.settings.config-file = "?${cache}/ghostty";
   # rofi dùng theme sinh ra
   programs.rofi.theme = "${cache}/rofi.rasi";
 
-  # Chạy theme-sync khi wayle ghi bảng màu mới (đổi wallpaper)
+  # Chạy theme-sync khi shell ghi bảng màu mới (đổi wallpaper)
   systemd.user.services.theme-sync = {
     Unit = { Description = "Đổ màu theme sang ghostty/rofi/Hyprland"; After = [ "graphical-session.target" ]; };
     Service = { Type = "oneshot"; ExecStart = "${theme-sync}/bin/theme-sync"; };
     Install.WantedBy = [ "graphical-session.target" ];
   };
   systemd.user.paths.theme-sync = {
-    Unit.Description = "Theo dõi bảng màu matugen của wayle";
-    Path.PathChanged = "${config.xdg.cacheHome}/wayle/matugen-colors.json";
+    Unit.Description = "Theo dõi bảng màu theo wallpaper (wayle/noctalia)";
+    Path.PathChanged = colorsFile;
     Install.WantedBy = [ "default.target" ];
   };
 
