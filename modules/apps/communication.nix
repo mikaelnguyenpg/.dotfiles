@@ -22,6 +22,6 @@ let
 in {
   home.packages = [
     signal-desktop
-    pkgs.zoom-us
+    # pkgs.zoom-us
   ];
 }
