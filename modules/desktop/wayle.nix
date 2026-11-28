@@ -17,7 +17,7 @@ let
       buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.sqlite ];
     });
 
-  # Super+B (bar-style) nằm ở modules/desktop/shell.nix, dùng chung cho wayle/noctalia.
+  # Super+B (bar-style) nằm ở modules/desktop/desktop-shell.nix, dùng chung cho wayle/noctalia.
 in {
   # Gom vài wallpaper vào 1 thư mục để wayle list/cycle được (giữ luôn 3 hình
   # mặc định của Hyprland — wall0/1/2.png, trong đó có hình "cô gái ngồi" —
@@ -50,7 +50,7 @@ in {
     use_xdg_state = True
   '';
 
-  # Chỉ bật khi chọn shell "wayle" (xem modules/desktop/shell.nix)
+  # Chỉ bật khi chọn shell "wayle" (xem modules/desktop/desktop-shell.nix)
   services.wayle = lib.mkIf isWayle {
     enable = true;
     package = wayle;

@@ -12,7 +12,7 @@
 let
   cache = "${config.xdg.cacheHome}/theme";
 
-  # Nguồn màu "theo wallpaper" tuỳ shell (modules/desktop/shell.nix):
+  # Nguồn màu "theo wallpaper" tuỳ shell (modules/desktop/desktop-shell.nix):
   #   wayle    → JSON matugen wayle tự ghi
   #   noctalia → file text "tên #hex" do template bên dưới sinh ra mỗi lần đổi màu
   isNoctalia = config.my.desktop.shell == "noctalia";

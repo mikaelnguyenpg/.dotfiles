@@ -1,5 +1,5 @@
 # =============================================================================
-# hosts/nixos/vm.nix — Local AI Stack (Ollama + Open WebUI)
+# hosts/nixos/vm.nix — Máy ảo & container (libvirt/qemu, virt-manager, podman)
 # =============================================================================
 { pkgs, constants, ... }:
 let
@@ -33,6 +33,9 @@ in
   };
 
   programs.virt-manager.enable = true;
+
+  # GNOME Boxes (máy ảo giao diện đơn giản): bỏ dấu # để bật lại
+  # environment.systemPackages = [ pkgs.gnome-boxes ];
 
   users.users.${constants.username} = {
     extraGroups = [ "libvirtd" "kvm" "wheel" "podman" "video" "render" ];

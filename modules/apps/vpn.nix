@@ -1,8 +1,7 @@
-# modules/apps/system.nix
+# modules/apps/vpn.nix
 { pkgs, ... }: {
   home.packages = with pkgs; [
-    # ─── VM ───────────────────────────────────────────────────────────────────────
-    # gnome-boxes
+    # (gnome-boxes chuyển sang hosts/nixos/vm.nix)
 
     # ─── VPN ──────────────────────────────────────────────────────────────────────
     proton-vpn

@@ -1,4 +1,4 @@
-# modules/cli/shell.nix
+# modules/cli/tools.nix
 { pkgs, ... }: {
   home.packages = with pkgs; [
     # ── Clipboard ─────────────────────────────────────────────────

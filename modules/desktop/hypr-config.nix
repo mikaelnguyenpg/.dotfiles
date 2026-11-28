@@ -1,4 +1,4 @@
-# modules/desktop/hyprland.nix
+# modules/desktop/hypr-config.nix
 { pkgs, ... }: {
   dconf.settings = {
    "org/gnome/desktop/interface" = {

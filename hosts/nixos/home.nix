@@ -16,7 +16,7 @@ let
     ../../modules/apps/communication.nix
     ../../modules/apps/media.nix
     ../../modules/apps/productivity.nix
-    ../../modules/apps/system.nix
+    ../../modules/apps/vpn.nix
   ];
 in {
   imports = import ../../modules/home/tiers.nix { inherit lib tier; }

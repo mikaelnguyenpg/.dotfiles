@@ -1,4 +1,4 @@
-# modules/desktop/shell.nix — chọn desktop shell (thanh trên + wallpaper)
+# modules/desktop/desktop-shell.nix — chọn desktop shell (thanh trên + wallpaper)
 #
 #   ĐỔI SHELL: sửa `default` của my.desktop.shell bên dưới rồi `make nixos`
 #   (đăng xuất / đăng nhập lại nếu thanh cũ chưa tắt hẳn).
@@ -129,7 +129,7 @@ let
       wayle:wall-prev)       wayle wallpaper previous ;;
       wayle:wall-set)        wayle wallpaper set "$*" ;;
       wayle:settings)        wayle panel settings ;;
-      wayle:dock)            ${notify} -a shell "Dock chỉ có với Noctalia" "Đổi shell trong modules/desktop/shell.nix" ;;
+      wayle:dock)            ${notify} -a shell "Dock chỉ có với Noctalia" "Đổi shell trong modules/desktop/desktop-shell.nix" ;;
       noctalia:wall-next)    noctalia msg wallpaper-next ;;
       noctalia:wall-prev)    noctalia msg wallpaper-previous ;;
       noctalia:wall-set)     noctalia msg wallpaper-set "$*" ;;

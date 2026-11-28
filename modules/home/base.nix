@@ -7,7 +7,7 @@
     ../cli/git.nix
     ../cli/ssh.nix
     ../cli/starship.nix
-    ../cli/shell.nix
+    ../cli/tools.nix
     ../cli/zoxide.nix
     ../cli/zsh.nix
   ];

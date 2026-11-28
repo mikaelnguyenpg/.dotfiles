@@ -43,7 +43,7 @@ hl.layer_rule({
     match = { namespace = "^(wayle-bar-.*)$" },
     blur  = true,
 })
--- Noctalia (khi chọn shell "noctalia", xem modules/desktop/shell.nix)
+-- Noctalia (khi chọn shell "noctalia", xem modules/desktop/desktop-shell.nix)
 hl.layer_rule({
     name  = "noctalia_blur",
     match = { namespace = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$" },
