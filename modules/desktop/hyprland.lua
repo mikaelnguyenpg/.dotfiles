@@ -171,8 +171,9 @@ end)
 bind("Print", [[grim -g "$(slurp)" - | wl-copy]])
 --# Shift+Print | Chụp cả màn hình → clipboard
 bind("SHIFT + Print", "grim - | wl-copy")
---# Super+S | Chụp vùng → lưu ~/Pictures/Screenshots + clipboard
-bind(mod .. " + S", [[mkdir -p ~/Pictures/Screenshots && grim -g "$(slurp)" - | tee ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png | wl-copy]])
+-- Noctalia: annotator của Noctalia; wayle: satty (modules/desktop/desktop-shell.nix)
+--# Super+S | Chụp vùng → vẽ/chú thích → ✓ copy vào clipboard (nút lưu → ~/Pictures/Screenshots)
+bind(mod .. " + S", "shell-ctl shot")
 
 -- Volume / brightness (phím media vật lý)
 --# Phím âm lượng / độ sáng | Tăng, giảm, tắt tiếng, độ sáng màn hình

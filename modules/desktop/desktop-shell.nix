@@ -172,7 +172,7 @@ let
   '';
 
   shell-ctl = pkgs.writeShellScriptBin "shell-ctl" ''
-    # shell-ctl wall-next | wall-prev | wall-set <ảnh> | wall-pick | launcher | settings | bar-style | dock
+    # shell-ctl wall-next | wall-prev | wall-set <ảnh> | wall-pick | launcher | shot | settings | bar-style | dock
     shell="${shell}"
     cmd="''${1:-}"; shift || true
     case "$shell:$cmd" in
@@ -186,12 +186,19 @@ let
       wayle:wall-pick)       waypaper ;;
       noctalia:launcher)     noctalia msg panel-toggle launcher ;;
       noctalia:wall-pick)    noctalia msg panel-toggle wallpaper ;;
+      # Super+S: chụp vùng → vẽ/chú thích → copy (không tự lưu; nút lưu → ~/Pictures/Screenshots)
+      noctalia:shot)         noctalia msg screenshot-region --annotate --copy-to-clipboard \
+                               --no-save-to-file --close-on-copy --directory "$HOME/Pictures/Screenshots" ;;
+      wayle:shot)            mkdir -p "$HOME/Pictures/Screenshots"
+                             grim -g "$(slurp)" - | ${pkgs.satty}/bin/satty --filename - \
+                               --copy-command wl-copy --actions-on-enter save-to-clipboard --early-exit copy \
+                               --output-filename "$HOME/Pictures/Screenshots/%Y-%m-%d_%H-%M-%S.png" ;;
       noctalia:wall-next)    noctalia msg wallpaper-next ;;
       noctalia:wall-prev)    noctalia msg wallpaper-previous ;;
       noctalia:wall-set)     noctalia msg wallpaper-set "$*" ;;
       noctalia:settings)     noctalia msg settings-toggle ;;
       noctalia:dock)         noctalia msg dock-toggle ;;
-      *) echo "Dùng: shell-ctl wall-next|wall-prev|wall-set <ảnh>|wall-pick|launcher|settings|bar-style [kiểu]|dock  (shell: $shell)" >&2; exit 2 ;;
+      *) echo "Dùng: shell-ctl wall-next|wall-prev|wall-set <ảnh>|wall-pick|launcher|shot|settings|bar-style [kiểu]|dock  (shell: $shell)" >&2; exit 2 ;;
     esac
   '';
 in {
