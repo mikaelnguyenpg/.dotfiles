@@ -1,7 +1,16 @@
 { config, pkgs, lib, nixGL, ... }:
 
 {
-  programs.ghostty = {
+  # Hiệu ứng con trỏ "kéo đuôi" kiểu Neovide (custom shader của Ghostty).
+  # Tắt: đổi default thành false rồi `make nixos`; cửa sổ Ghostty đang mở
+  # nạp lại config bằng ctrl+shift+, (hoặc mở cửa sổ mới).
+  options.my.ghostty.cursorTrail = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Vệt kéo đuôi khi con trỏ di chuyển (ghostty-shaders/cursor_smear.glsl).";
+  };
+
+  config.programs.ghostty = {
     enable = true;
     enableZshIntegration = true;
     # QUAN TRỌNG: Bảo Ghostty dùng bản đã wrap nixGL thay vì bản gốc
@@ -20,7 +29,8 @@
        # --- Cursor ---
        cursor-style = "block";
        cursor-style-blink = true;
-  
+       custom-shader = lib.mkIf config.my.ghostty.cursorTrail "${./ghostty-shaders/cursor_smear.glsl}";
+
        # --- Cửa sổ ---
        window-decoration = false;
        window-height = 40;
