@@ -225,6 +225,10 @@ in {
     { home.packages = [ shell-ctl bar-style ]; }
 
     (lib.mkIf (shell == "noctalia") {
+      # Theme GTK3 giống libadwaita; template "gtk3" của Noctalia chuyển
+      # gtk-theme giữa adw-gtk3 / adw-gtk3-dark theo sáng/tối (xem theme.templates)
+      home.packages = [ pkgs.adw-gtk3 ];
+
       programs.noctalia = {
         enable = true;
         systemd.enable = true;
@@ -271,6 +275,12 @@ in {
           theme = {
             mode = "dark";
             source = "wallpaper"; # màu theo wallpaper (Super+T đổi được)
+            # App GTK (Thunar = GTK3, Nautilus = GTK4) theo màu + sáng/tối của
+            # Noctalia: mỗi lần đổi màu, Noctalia ghi ~/.config/gtk-{3,4}.0/noctalia.css,
+            # thêm @import vào gtk.css, rồi đổi gtk-theme (adw-gtk3 / adw-gtk3-dark).
+            # Tắt: bỏ id ra khỏi list, rồi xoá dòng @import trong gtk.css (hoặc
+            # chạy undo-gtk3.sh / undo-gtk4.sh trong share/noctalia/assets/templates).
+            templates.builtin_ids = [ "gtk3" "gtk4" ];
           };
           # Dock (Super+Shift+B bật/tắt; `dock-toggle` nhớ lựa chọn qua lần đăng nhập)
           dock = {
