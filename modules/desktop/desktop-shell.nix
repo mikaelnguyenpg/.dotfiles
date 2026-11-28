@@ -194,6 +194,17 @@ in {
               "tray" "notifications" "clipboard" "network" "bluetooth"
               "volume" "brightness" "battery" "control-center" "session"
             ];
+          # Giữa thanh: đồng hồ + thời tiết (cần location bên dưới)
+          bar.default.center = [ "clock" "weather" ];
+          widget.weather.type = "weather";
+          # Vị trí cho thời tiết (open-meteo, chỉ gửi toạ độ) + giờ mặt trời
+          # mọc/lặn cho night light. Có toạ độ thì không cần tra tên thành phố
+          # qua api.noctalia.dev.
+          location = {
+            address = "Hà Nội";
+            latitude = 21.0285;
+            longitude = 105.8542;
+          };
           # Widget thanh khai báo theo dạng [widget.<tên>] + type (gạch dưới),
           # giống [widget.media] trong `noctalia config export full`
           widget.visualizer = lib.mkIf viz.enable {
