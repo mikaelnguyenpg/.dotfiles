@@ -2,6 +2,6 @@
 { pkgs, ... }: {
   home.packages = with pkgs; [
     figma-linux
-    kdePackages.kolourpaint
+    # kdePackages.kolourpaint # Edit photo like Microsoft Paint
   ];
 }
