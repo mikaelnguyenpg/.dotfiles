@@ -49,7 +49,15 @@ in {
 
   # ─── Services ───────────────────────────────────────────────────────────────
   services.dbus.enable = true;
-  services.openssh.enable = true;
+  # SSH server (cho máy khác SSH VÀO máy này). Tắt: chưa dùng, và để bật thì
+  # cổng 22 mở ra mạng. Cần bật lại thì dùng key thay vì mật khẩu:
+  #   services.openssh = {
+  #     enable = true;
+  #     settings.PasswordAuthentication = false;
+  #   };
+  #   users.users.michael.openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAA... máy-khác" ];
+  # (lệnh `ssh`/`git push` đi ra ngoài là client, không bị ảnh hưởng)
+  services.openssh.enable = false;
   # Ảnh thu nhỏ cho Thunar; bật theo my.desktop.fileManager (modules/desktop/file-manager.nix)
   services.tumbler.enable =
     config.home-manager.users.${constants.username}.my.desktop.fileManager == "thunar";
