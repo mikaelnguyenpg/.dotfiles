@@ -1,8 +1,15 @@
 # =============================================================================
 # hosts/nixos/ollama.nix — Local AI Stack (Ollama + Open WebUI)
 # =============================================================================
-{ pkgs, lib, ... }:
+{ pkgs, lib, inputs, ... }:
 let
+  # nixpkgs riêng cho ollama (input nixpkgs-ollama trong flake.nix): `make update`
+  # không đụng tới nên không phải compile lại CUDA. Cập nhật: `make update-ollama`.
+  pkgsOllama = import inputs.nixpkgs-ollama {
+    inherit (pkgs.stdenv.hostPlatform) system;
+    config.allowUnfree = true;
+  };
+
   # Tắt cái này = false khi muốn skip build/download nặng của Ollama
   # (ollama-cuda + open-webui + models). Driver Nvidia phía dưới KHÔNG bị ảnh
   # hưởng, vẫn build bình thường vì màn hình phụ thuộc vào nó.
@@ -46,7 +53,7 @@ in {
   # ─── Ollama Service ─────────────────────────────────────────────────────────
   services.ollama = {
     enable      = ollamaStackEnable;
-    package     = pkgs.ollama-cuda;
+    package     = pkgsOllama.ollama-cuda;
     loadModels  = [
       "llama3.2:3b"      # [2.0GB] Ultralight, extremely fast for daily tasks
       "gemma2:9b"        # [5.4GB] Google's best-in-class reasoning for 8GB VRAM

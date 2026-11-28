@@ -2,6 +2,11 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    # Ollama (CUDA) dùng nixpkgs riêng: CUDA là unfree nên cache.nixos.org không
+    # build sẵn, mỗi lần nixpkgs đổi là phải tự compile CUDA rất lâu.
+    # `make update` BỎ QUA input này; cập nhật ollama riêng: `make update-ollama`.
+    nixpkgs-ollama.url = "github:NixOS/nixpkgs/nixos-unstable";
+
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
