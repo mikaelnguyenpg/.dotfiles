@@ -170,7 +170,7 @@ let
   '';
 
   shell-ctl = pkgs.writeShellScriptBin "shell-ctl" ''
-    # shell-ctl wall-next | wall-prev | wall-set <ảnh> | settings | bar-style | dock
+    # shell-ctl wall-next | wall-prev | wall-set <ảnh> | wall-pick | launcher | settings | bar-style | dock
     shell="${shell}"
     cmd="''${1:-}"; shift || true
     case "$shell:$cmd" in
@@ -180,12 +180,16 @@ let
       wayle:wall-set)        wayle wallpaper set "$*" ;;
       wayle:settings)        wayle panel settings ;;
       wayle:dock)            ${notify} -a shell "Dock chỉ có với Noctalia" "Đổi shell trong modules/desktop/desktop-shell.nix" ;;
+      wayle:launcher)        rofi -show drun ;;
+      wayle:wall-pick)       waypaper ;;
+      noctalia:launcher)     noctalia msg panel-toggle launcher ;;
+      noctalia:wall-pick)    noctalia msg panel-toggle wallpaper ;;
       noctalia:wall-next)    noctalia msg wallpaper-next ;;
       noctalia:wall-prev)    noctalia msg wallpaper-previous ;;
       noctalia:wall-set)     noctalia msg wallpaper-set "$*" ;;
       noctalia:settings)     noctalia msg settings-toggle ;;
       noctalia:dock)         noctalia msg dock-toggle ;;
-      *) echo "Dùng: shell-ctl wall-next|wall-prev|wall-set <ảnh>|settings|bar-style [kiểu]|dock  (shell: $shell)" >&2; exit 2 ;;
+      *) echo "Dùng: shell-ctl wall-next|wall-prev|wall-set <ảnh>|wall-pick|launcher|settings|bar-style [kiểu]|dock  (shell: $shell)" >&2; exit 2 ;;
     esac
   '';
 in {
