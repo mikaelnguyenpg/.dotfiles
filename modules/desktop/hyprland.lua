@@ -50,6 +50,14 @@ hl.layer_rule({
     blur  = true,
 })
 
+-- Trình quản lý file (Nautilus/Thunar) hơi trong suốt để blur (decoration.blur ở trên) xuyên qua.
+-- "đang focus / không focus"; muốn đục hẳn thì xoá rule này.
+hl.window_rule({
+    name    = "file_manager_opacity",
+    match   = { class = "^(org.gnome.Nautilus|thunar|Thunar)$" },
+    opacity = "0.92 0.85",
+})
+
 -------------------
 ---- AUTOSTART ----
 -------------------
@@ -91,8 +99,8 @@ bind(mod .. " + X", "power-menu")
 bind(mod .. " + Return", term)
 --# Super+Q | Đóng cửa sổ
 hl.bind(mod .. " + Q", hl.dsp.window.close())
---# Super+E | Mở trình quản lý file (Nautilus)
-bind(mod .. " + E", "nautilus --new-window")
+--# Super+E | Mở trình quản lý file (Thunar/Nautilus theo flag)
+bind(mod .. " + E", "file-manager")
 --# Super+R | Mở ứng dụng (rofi)
 bind(mod .. " + R", "rofi -show drun")
 --# Super+D | Mở ứng dụng (launcher của Noctalia; wayle thì rofi)

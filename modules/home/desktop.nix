@@ -3,6 +3,7 @@
   imports = [
     ../desktop/hypr-config.nix
     ../desktop/desktop-shell.nix
+    ../desktop/file-manager.nix
     ../desktop/wayle.nix
     ../desktop/rofi.nix
     ../desktop/theme.nix

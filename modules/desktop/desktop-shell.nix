@@ -15,6 +15,8 @@
 let
   shell = config.my.desktop.shell;
   viz = config.my.desktop.barVisualizer;
+  # ID .desktop của trình quản lý file đang chọn (file-manager.nix), ghim lên dock
+  fmDesktopId = if config.my.desktop.fileManager == "thunar" then "thunar" else "org.gnome.Nautilus";
   wallpaperBank = "${config.home.homeDirectory}/Pictures/Wallpaper-Bank/wallpapers";
   notify = "${pkgs.libnotify}/bin/notify-send";
 
@@ -275,7 +277,7 @@ in {
             enabled = false;
             auto_hide = false;
             # ID file .desktop (không đuôi), xem ~/.nix-profile/share/applications
-            pinned = [ "com.mitchellh.ghostty" "google-chrome" "org.gnome.Nautilus" "code" "signal" ];
+            pinned = [ "com.mitchellh.ghostty" "google-chrome" fmDesktopId "code" "signal" ];
           };
         };
       };

@@ -1,7 +1,7 @@
 # =============================================================================
 # system.nix — NixOS system configuration
 # =============================================================================
-{ pkgs, inputs, lib, ... }:
+{ pkgs, inputs, lib, config, ... }:
 let
   constants = import ./constants.nix;
 in {
@@ -50,6 +50,9 @@ in {
   # ─── Services ───────────────────────────────────────────────────────────────
   services.dbus.enable = true;
   services.openssh.enable = true;
+  # Ảnh thu nhỏ cho Thunar; bật theo my.desktop.fileManager (modules/desktop/file-manager.nix)
+  services.tumbler.enable =
+    config.home-manager.users.${constants.username}.my.desktop.fileManager == "thunar";
   programs.dconf.enable = true;
 
   environment.sessionVariables = {
