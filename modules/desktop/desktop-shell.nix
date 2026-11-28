@@ -18,9 +18,52 @@ let
   wallpaperBank = "${config.home.homeDirectory}/Pictures/Wallpaper-Bank/wallpapers";
   notify = "${pkgs.libnotify}/bin/notify-send";
 
+  # Sửa nhiều khoá trong settings.toml của Noctalia trong MỘT lần ghi.
+  # stdin: mỗi dòng "đường.dẫn.khoá giá-trị-TOML" (vd: "dock.position 'left'").
+  # tomlkit giữ nguyên phần còn lại của file (widget nền, lockscreen, ...);
+  # ghi ra file tạm rồi os.replace để Noctalia không đọc phải file ghi dở.
+  noctalia-settings-set = pkgs.writers.writePython3Bin "noctalia-settings-set" {
+    libraries = [ pkgs.python3Packages.tomlkit ];
+    flakeIgnore = [ "E501" ];
+  } ''
+    import os
+    import sys
+    import tempfile
+
+    import tomlkit
+
+    path = sys.argv[1]
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = tomlkit.parse(f.read())
+    except FileNotFoundError:
+        doc = tomlkit.document()
+
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        key, raw = line.split(" ", 1)
+        value = tomlkit.parse("v = " + raw)["v"]
+        *parents, leaf = key.split(".")
+        node = doc
+        for p in parents:
+            if p not in node:
+                node[p] = tomlkit.table()
+            node = node[p]
+        node[leaf] = value
+
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".settings.")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(tomlkit.dumps(doc))
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, path)
+  '';
+
   # Super+B — chọn kiểu thanh trên (cùng 6 kiểu cho cả hai shell).
   #   wayle:    `wayle config set` -> ~/.config/wayle/runtime.toml
-  #   noctalia: `noctalia msg config-set` -> ~/.local/state/noctalia/settings.toml
+  #   noctalia: sửa ~/.local/state/noctalia/settings.toml một lần + config-reload
   # Cả hai file đó ĐÈ lên config Nix. "Khối" = quay về mặc định.
   # Màu thanh vẫn do Super+T / màu theo wallpaper lo.
   bar-style = pkgs.writeShellScriptBin "bar-style" ''
@@ -56,7 +99,11 @@ let
     # ── noctalia ───────────────────────────────────────────────────────────
     # Không có lệnh "reset" nên mỗi kiểu đặt lại ĐỦ mọi khoá bên dưới
     # (giá trị "khoi" = mặc định gốc, xem `noctalia config export full`).
-    nset() { noctalia msg config-set "bar.default.$1" "$2" >/dev/null; }
+    # Không gọi `noctalia msg config-set` từng khoá: mỗi lần gọi là một lần
+    # nạp lại toàn bộ (27 khoá -> thanh/dock nháy 27 lần). Gom hết vào $edits,
+    # ghi settings.toml MỘT lần rồi config-reload MỘT lần (xem apply_noctalia).
+    edits=""
+    nset() { edits+="bar.default.$1 $2"$'\n'; }
     #          position edge ends radius opacity capsule cap_pad shadow thick pad concave
     npreset() {
       nset position "'$1'"; nset margin_edge "$2"; nset margin_ends "$3"
@@ -68,7 +115,7 @@ let
       nset concave_edge_corners "''${11}"
     }
     # Dock đi theo kiểu thanh (chỉ đổi dáng; bật/tắt dock là Super+Shift+B)
-    dset() { noctalia msg config-set "dock.$1" "$2" >/dev/null; }
+    dset() { edits+="dock.$1 $2"$'\n'; }
     #          position edge radius opacity shadow concave border icon_size
     dpreset() {
       dset position "'$1'"; dset margin_edge "$2"
@@ -94,6 +141,9 @@ let
         duoi)    npreset bottom 8 12  20 0.85 false 6.0 true  34 14 false
                  dpreset left   8 20 0.85 true  false 0.0 48 ;;
       esac
+      printf '%s' "$edits" \
+        | ${noctalia-settings-set}/bin/noctalia-settings-set "${config.xdg.stateHome}/noctalia/settings.toml" \
+        && noctalia msg config-reload >/dev/null
     }
 
     # ── menu ───────────────────────────────────────────────────────────────
