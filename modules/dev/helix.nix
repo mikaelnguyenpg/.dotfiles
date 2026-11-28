@@ -116,7 +116,9 @@ in
 
         cursor-shape = {
           insert = "bar";
-          normal = "block";
+          # Không dùng "block": Helix tự vẽ block (ẩn con trỏ thật của terminal)
+          # nên shader kéo đuôi của Ghostty (my.ghostty.cursorTrail) không thấy → mất vệt
+          normal = "underline";
           select = "underline";
         };
 
