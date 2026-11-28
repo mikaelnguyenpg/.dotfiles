@@ -44,7 +44,12 @@
     cmus.enable         = true;
     lazygit.enable      = true;
     lf.enable           = true;
-    neovim.enable       = true;
+    neovim = {
+      enable = true;
+      # Không ghi ~/.config/nvim/init.lua (để LazyVim quản lý, modules/dev/lazyvim.nix);
+      # phần init của home-manager (tắt provider) nạp qua wrapper của nvim.
+      sideloadInitLua = true;
+    };
     ripgrep.enable      = true;
     vim.enable          = true;
     yazi.enable         = true;
