@@ -2,7 +2,7 @@
 # App chỉ dành cho 1 host (vd. browsers/communication trên NixOS) thì import ở host đó.
 { ... }: {
   imports = [
-    ../cli/carbonyl.nix
+    # ../cli/carbonyl.nix
     ../dev/ai.nix
     ../dev/ide.nix
     ../dev/packagemanager.nix
