@@ -15,6 +15,6 @@ in {
     ++ lib.optionals (tier == "full") [
       # App GUI trên distro không phải NixOS cần nixGL để chạy OpenGL
       ../../modules/core/nixGL.nix
-      # ../../modules/cli/ytdlp.nix
+      # ../../archive/modules/ytdlp.nix
     ];
 }

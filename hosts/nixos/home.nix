@@ -9,7 +9,7 @@ let
 
   # Module tier full chỉ dành cho máy này (phần dùng chung nằm ở modules/home/full.nix)
   hostFullModules = [
-    # ../../modules/cli/ytdlp.nix
+    # ../../archive/modules/ytdlp.nix
     ../../modules/dev/api-tools.nix
     ../../modules/apps/browsers.nix
     ../../modules/apps/communication.nix
