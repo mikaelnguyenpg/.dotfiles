@@ -15,6 +15,7 @@ in {
     ./vm.nix
     ./keyboard.nix
     ./ollama.nix
+    ./nvidia.nix
     ./pritunl.nix
     ./hyprland.nix
     ./power.nix
@@ -80,7 +81,6 @@ in {
 
   # ─── Nix / Boot ─────────────────────────────────────────────────────────────
   boot.loader.systemd-boot.configurationLimit = 3;
-  boot.kernelParams = [ "nvidia_drm.fbdev=1" ];
 
   # Ghi đè giá trị `true` mặc định trong /etc/nixos/configuration.nix (installer
   # tự sinh lúc cài NixOS). Lý do tắt: firmware ASUS bị bug ghi NVRAM (ENOSPC khi

@@ -11,28 +11,14 @@ let
   };
 
   # Tắt cái này = false khi muốn skip build/download nặng của Ollama
-  # (ollama-cuda + open-webui + models). Driver Nvidia phía dưới KHÔNG bị ảnh
-  # hưởng, vẫn build bình thường vì màn hình phụ thuộc vào nó.
+  # (ollama-cuda + open-webui + models). Driver Nvidia nằm ở nvidia.nix nên
+  # không bị ảnh hưởng.
   ollamaStackEnable = true;
   # TẠM THỜI (2026-11): nixpkgs @ f4a03c0 build lỗi primp (thiếu pkg-config +
   # zstd) -> kéo theo ddgs -> open-webui. Bật lại khi nixpkgs sửa xong.
   openWebuiEnable = false;
 in {
-
-  # ─── Hardware Support (NVIDIA RTX 3070) ─────────────────────────────────────
-  # Phần này LUÔN bật, không gộp vào toggle ở trên vì đây là driver màn hình
-  # dùng chung cho cả hệ thống, tắt nhầm có thể mất hình khi reboot.
-  hardware.graphics.enable      = true;
-  services.xserver.enable = true;
-  services.xserver.videoDrivers = [ "nvidia" ];
-  nixpkgs.config.allowUnfree    = true;
-
-  hardware.nvidia = {
-    open                   = false; # Proprietary drivers for better CUDA stability
-    modesetting.enable     = true;
-    powerManagement.enable = true; # Critical for ASUS laptop sleep/wake
-    nvidiaSettings         = true;
-  };
+  # Driver NVIDIA: xem nvidia.nix
 
   # ─── Storage & User Infrastructure ──────────────────────────────────────────
   # Redirect /var/lib/ollama to /mnt/build_cache to save Root partition space
@@ -90,6 +76,5 @@ in {
 
   # ─── System Environment ─────────────────────────────────────────────────────
   environment.systemPackages = with pkgs;
-    [ nvtopPackages.nvidia ] # Real-time GPU monitoring — giữ lại vì đi cùng driver Nvidia
-    ++ lib.optionals ollamaStackEnable [ ollama ]; # CLI quản lý model, chỉ cần khi stack bật
+    lib.optionals ollamaStackEnable [ ollama ]; # CLI quản lý model, chỉ cần khi stack bật
 }
