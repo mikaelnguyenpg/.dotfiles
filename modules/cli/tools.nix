@@ -14,6 +14,8 @@
     delta          # diff đẹp hơn
     jq             # xử lý JSON
     xh             # curl thân thiện
+    jless          # xem JSON dạng cây (mở/đóng nhánh, tìm kiếm)
+    glow           # xem markdown đã render trên terminal
     tealdeer       # hướng dẫn lệnh ngắn gọn(=tldr)
     lsd            # ls đẹp hơn
     duf            # disk usage đẹp hơn df
@@ -52,7 +54,15 @@
     };
     ripgrep.enable      = true;
     vim.enable          = true;
-    yazi.enable         = true;
+    yazi = {
+      enable  = true;
+      # Xem trước *.md bằng glow (đã render) thay vì text thô, qua piper.yazi
+      # (glow.yazi trong nixpkgs dùng API cũ `Command:args`, lỗi trên yazi 26)
+      plugins.piper = pkgs.yaziPlugins.piper;
+      settings.plugin.prepend_previewers = [
+        { url = "*.md"; run = ''piper -- CLICOLOR_FORCE=1 glow -w=$w -s=dark "$1"''; }
+      ];
+    };
     direnv = {
       enable            = true;
       nix-direnv.enable = true;

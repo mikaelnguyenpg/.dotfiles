@@ -4,7 +4,7 @@
     # vimPlugins.LazyVim
     android-studio
     # devin-desktop # windsurf
-    geany
+    # geany
 
     # (Optional)
     # code-cursor
