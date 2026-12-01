@@ -42,9 +42,8 @@ in {
     gnupg
     unzip
     wget
-    flameshot         # Screenshot + annotate
-    crow-translate    # GUI translate (Google/Yandex), tray icon
-    # goldendict-ng   # Popup: copy → auto dịch (StarDict)
+    # Cursor Adwaita (XCURSOR_THEME bên dưới) cần ở cấp hệ thống.
+    # App GUI của user nằm ở home-manager (modules/apps/...).
     adwaita-icon-theme
   ];
 

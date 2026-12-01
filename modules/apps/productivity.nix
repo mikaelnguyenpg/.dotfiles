@@ -19,6 +19,11 @@ in {
 
     # ─── Task / Focus ─────────────────────────────────────────────────────────────
     super-productivity
+
+    # ─── Tiện ích desktop ─────────────────────────────────────────────────────────
+    flameshot         # Screenshot + annotate (Super+S dùng annotator của Noctalia)
+    crow-translate    # GUI translate (Google/Yandex), tray icon
+    # goldendict-ng   # Popup: copy → auto dịch (StarDict)
   ];
 
   # Đặt Notepad Next làm mặc định cho file text. Dùng xdg-mime thay vì xdg.mimeApps:
