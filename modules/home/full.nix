@@ -3,6 +3,7 @@
 { ... }: {
   imports = [
     # ../cli/carbonyl.nix
+    ../cli/extras.nix
     ../dev/ai.nix
     ../dev/ide.nix
     ../dev/packagemanager.nix

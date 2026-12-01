@@ -1,15 +1,12 @@
-# modules/cli/tools.nix
-{ pkgs, ... }: {
+# modules/cli/tools.nix — CLI cốt lõi (tier minimal, dùng cho mọi host kể cả macOS)
+# Đồ chơi / bản trùng chức năng nằm ở extras.nix (tier full).
+{ pkgs, lib, ... }: {
   home.packages = with pkgs; [
-    # ── Clipboard ─────────────────────────────────────────────────
-    xclip          # clipboard CLI for X11
-    wl-clipboard   # clipboard CLI for Wayland
-
     # ── Editor ────────────────────────────────────────────────────
     # Bản helix "trần" cho tier base (minimal, macOS); tier work có thêm
     # config + LSP qua helix.nix (cùng package nên không bị cài trùng)
     helix
-    
+
     # ── Core CLI ──────────────────────────────────────────────────
     delta          # diff đẹp hơn
     jq             # xử lý JSON
@@ -23,29 +20,17 @@
     # mise
     devbox
     lsof
-
-    # ── Fun / terminal eye-candy ──────────────────────────────────
-    cmatrix        # matrix rain animation trên terminal
-    cowsay         # in text với hình con bò (hoặc con vật khác) nói chuyện
-    figlet         # tạo ASCII art text lớn từ string
-    fortune        # in câu trích dẫn/câu đố ngẫu nhiên
-    boxes          # vẽ khung hộp ASCII xung quanh text
-    btop           # system monitor TUI: CPU/RAM/disk/network real-time, đẹp nhất
-    gotop          # system monitor TUI viết bằng Go, nhẹ hơn btop
-    gtop           # system monitor TUI viết bằng Node.js, style khác
-
-    # ── Media CLI ─────────────────────────────────────────────────
-    # cava           # audio visualizer
-    # yt-dlp         # uncomment nếu cần
-
-    # ── Screenshots ───────────────────────────────────────────────
+    btop           # system monitor TUI: CPU/RAM/disk/network real-time
+  ]
+  # ── Clipboard (chỉ Linux; macOS có sẵn pbcopy/pbpaste) ─────────
+  ++ lib.optionals pkgs.stdenv.isLinux [
+    xclip          # clipboard CLI for X11
+    wl-clipboard   # clipboard CLI for Wayland
   ];
-  
+
   # ── Programs với config riêng ─────────────────────────────────
   programs = {
-    cmus.enable         = true;
     lazygit.enable      = true;
-    lf.enable           = true;
     neovim = {
       enable = true;
       # Không ghi ~/.config/nvim/init.lua (để LazyVim quản lý, modules/dev/lazyvim.nix);
@@ -68,6 +53,4 @@
       nix-direnv.enable = true;
     };
   };
-
-  # ── Services ─────────────────────────────────────────────────
 }
