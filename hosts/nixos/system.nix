@@ -66,6 +66,9 @@ in {
   environment.sessionVariables = {
    XCURSOR_THEME = "Adwaita";
    XCURSOR_SIZE = "24";
+   # App GTK4 (Text Editor, Loupe, Nautilus...) mặc định vẽ bằng Vulkan, khởi tạo
+   # trên driver NVIDIA chậm → mở app trễ. OpenGL mở nhanh hơn rõ (đã test).
+   GSK_RENDERER = "gl";
   };
 
   xdg.portal = {
