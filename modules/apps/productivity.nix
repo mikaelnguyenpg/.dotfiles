@@ -21,7 +21,7 @@ in {
     super-productivity
 
     # ─── Tiện ích desktop ─────────────────────────────────────────────────────────
-    flameshot         # Screenshot + annotate (Super+S dùng annotator của Noctalia)
+    # flameshot       # Screenshot + annotate — thay bằng Super+S (annotator của Noctalia)
     crow-translate    # GUI translate (Google/Yandex), tray icon
     # goldendict-ng   # Popup: copy → auto dịch (StarDict)
   ];
