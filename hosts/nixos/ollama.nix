@@ -9,10 +9,6 @@ let
     inherit (pkgs.stdenv.hostPlatform) system;
     config.allowUnfree = true;
   };
-
-  # TẠM THỜI (2026-11): nixpkgs @ f4a03c0 build lỗi primp (thiếu pkg-config +
-  # zstd) -> kéo theo ddgs -> open-webui. Bật lại khi nixpkgs sửa xong.
-  openWebuiEnable = false;
 in {
   # Driver NVIDIA: xem nvidia.nix
 
@@ -60,8 +56,12 @@ in {
   };
 
   # ─── Open WebUI (Local ChatGPT Interface) ───────────────────────────────────
+  # http://127.0.0.1:8181 — lần đầu vào tạo tài khoản admin (lưu trên máy).
+  # Unfree nên cache.nixos.org không có, phải build frontend tại máy; lấy từ
+  # nixpkgs-ollama để `make update` không build lại (chỉ `make update-ollama`).
   services.open-webui = {
-    enable       = openWebuiEnable;
+    enable       = true;
+    package      = pkgsOllama.open-webui;
     host         = "127.0.0.1";
     # port         = 8080;
     port         = 8181;
