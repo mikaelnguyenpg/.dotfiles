@@ -10,10 +10,6 @@ let
     config.allowUnfree = true;
   };
 
-  # Tắt cái này = false khi muốn skip build/download nặng của Ollama
-  # (ollama-cuda + open-webui + models). Driver Nvidia nằm ở nvidia.nix nên
-  # không bị ảnh hưởng.
-  ollamaStackEnable = true;
   # TẠM THỜI (2026-11): nixpkgs @ f4a03c0 build lỗi primp (thiếu pkg-config +
   # zstd) -> kéo theo ddgs -> open-webui. Bật lại khi nixpkgs sửa xong.
   openWebuiEnable = false;
@@ -22,14 +18,14 @@ in {
 
   # ─── Storage & User Infrastructure ──────────────────────────────────────────
   # Redirect /var/lib/ollama to /mnt/build_cache to save Root partition space
-  users.users.ollama = lib.mkIf ollamaStackEnable {
+  users.users.ollama = {
     isSystemUser = true;
     group        = "ollama";
     home         = "/var/lib/ollama";
   };
-  users.groups.ollama = lib.mkIf ollamaStackEnable {};
+  users.groups.ollama = {};
 
-  fileSystems."/var/lib/ollama" = lib.mkIf ollamaStackEnable {
+  fileSystems."/var/lib/ollama" = {
     device  = "/mnt/build_cache/ollama";
     fsType  = "ext4";
     options = [ "bind" ];
@@ -38,7 +34,7 @@ in {
 
   # ─── Ollama Service ─────────────────────────────────────────────────────────
   services.ollama = {
-    enable      = ollamaStackEnable;
+    enable      = true;
     package     = pkgsOllama.ollama-cuda;
     loadModels  = [
       "llama3.2:3b"      # [2.0GB] Ultralight, extremely fast for daily tasks
@@ -50,7 +46,7 @@ in {
   };
 
   # ─── Systemd Service Tuning ─────────────────────────────────────────────────
-  systemd.services.ollama = lib.mkIf ollamaStackEnable {
+  systemd.services.ollama = {
     # Ensure hardware and storage are ready before starting
     after    = [ "local-fs.target" "nvidia-persistenced.service" ];
 
@@ -65,7 +61,7 @@ in {
 
   # ─── Open WebUI (Local ChatGPT Interface) ───────────────────────────────────
   services.open-webui = {
-    enable       = ollamaStackEnable && openWebuiEnable;
+    enable       = openWebuiEnable;
     host         = "127.0.0.1";
     # port         = 8080;
     port         = 8181;
@@ -73,8 +69,6 @@ in {
       ENABLE_SIGNUP = "True";
     };
   };
-
-  # ─── System Environment ─────────────────────────────────────────────────────
-  environment.systemPackages = with pkgs;
-    lib.optionals ollamaStackEnable [ ollama ]; # CLI quản lý model, chỉ cần khi stack bật
+  # CLI `ollama`: services.ollama tự đưa package (ollama-cuda ở trên) vào PATH,
+  # nên không thêm pkgs.ollama nữa (khác version với server).
 }
