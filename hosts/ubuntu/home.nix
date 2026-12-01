@@ -16,5 +16,14 @@ in {
       # App GUI trên distro không phải NixOS cần nixGL để chạy OpenGL
       ../../modules/core/nixGL.nix
       # ../../archive/modules/ytdlp.nix
+
+      # Gradia: chụp vùng → chú thích (thay cho Super+S của Hyprland/Noctalia).
+      # GNOME Wayland chặn grim/slurp, Gradia đi qua portal nên chạy được.
+      # Gán phím tắt bằng tay: Settings → Keyboard → Custom Shortcuts,
+      # lệnh `gradia --screenshot` (không quản lý bằng dconf để khỏi ghi đè
+      # các custom shortcut sẵn có).
+      ({ config, pkgs, ... }: {
+        home.packages = [ (config.lib.nixGL.wrap pkgs.gradia) ];
+      })
     ];
 }
