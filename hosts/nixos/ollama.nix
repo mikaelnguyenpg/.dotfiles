@@ -32,12 +32,13 @@ in {
   services.ollama = {
     enable      = true;
     package     = pkgsOllama.ollama-cuda;
+    # Tự tải khi service khởi động. Bỏ model khỏi list KHÔNG tự xoá nó:
+    # xoá bằng `ollama rm <tên>`. Máy có 8GB VRAM → model >8GB chạy một phần trên CPU.
     loadModels  = [
-      "llama3.2:3b"      # [2.0GB] Ultralight, extremely fast for daily tasks
-      "gemma2:9b"        # [5.4GB] Google's best-in-class reasoning for 8GB VRAM
-      "mistral:7b"       # [4.1GB] Reliable European model, great versatility
-      # "mistral-nemo"   # [7.1GB] Mistral+NVIDIA collab, high-tier 12B model
-      # "phi4"           # [9.1GB] Microsoft's logic powerhouse (spills to RAM)
+      "llama3.2:3b"      # [2.0GB] Rất nhanh, việc vặt (tóm tắt, sửa câu, phân loại)
+      "gemma4:e2b"       # [7.2GB] Gemma đời mới, nhanh, hiểu cả ảnh
+      "gemma4:e4b"       # [9.6GB] Chất lượng hơn e2b; có thể tràn sang CPU một phần
+      # "gemma4:31b"     # [19GB]  Quá lớn với 8GB VRAM, chạy rất chậm
     ];
   };
 
