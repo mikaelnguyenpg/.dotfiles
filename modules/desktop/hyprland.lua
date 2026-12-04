@@ -107,6 +107,8 @@ bind(mod .. " + R", "rofi -show drun")
 bind(mod .. " + D", "shell-ctl launcher")
 --# Super+V | Lịch sử clipboard
 bind(mod .. " + V", "cliphist list | rofi -dmenu | cliphist decode | wl-copy")
+--# Super+Alt+P | Mật khẩu Bitwarden (rofi-rbw): chọn mục → tự gõ user/pass
+bind(mod .. " + ALT + P", "rofi-rbw")
 --# Super+T | Đổi theme màu (theo wallpaper / Tokyo Night / Catppuccin / Gruvbox / Nord)
 bind(mod .. " + T", "theme-menu")
 --# Super+B | Đổi kiểu thanh trên (khối / nổi / viên thuốc / icon vuông / tối giản / ở dưới)

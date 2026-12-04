@@ -15,6 +15,7 @@ let
     ../../modules/apps/communication.nix
     ../../modules/apps/media.nix
     ../../modules/apps/productivity.nix
+    ../../modules/apps/passwords.nix
     ../../modules/apps/vpn.nix
   ];
 in {
