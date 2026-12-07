@@ -170,7 +170,7 @@ in {
   };
 
   # ghostty nạp file màu SAU config chính ("?" = bỏ qua nếu chưa có file)
-  programs.ghostty.settings.config-file = "?${cache}/ghostty";
+  programs.ghostty.settings.config-file = [ "?${cache}/ghostty" ];
   # rofi dùng theme sinh ra
   programs.rofi.theme = "${cache}/rofi.rasi";
 
