@@ -50,12 +50,33 @@ hl.layer_rule({
     blur  = true,
 })
 
+-- OPACITY CỬA SỔ: "lúc focus  lúc không focus", vd "0.85 0.78"
+-- Hyprland làm mờ CẢ cửa sổ (chữ cũng nhạt theo), sau lưng là wallpaper đã blur.
+--   1.0        đục hẳn            đọc lâu, video, chỉnh ảnh
+--   0.95-0.97  gần như đục        trình duyệt, editor
+--   0.90-0.92  thấy blur, chữ ổn  chat, cài đặt
+--   0.85       kính rõ, chữ nhạt  file manager (icon to, ít chữ)
+--   0.75-0.80  rất trong          chỉ dùng cho số "không focus"
+--   <=0.70     chữ khó đọc        tránh
+-- Số "không focus" thấp hơn số đầu ~0.07-0.1 để dễ thấy cửa sổ đang dùng.
+-- Wallpaper sáng/rối thì để cao hơn. Ghostty dùng thang khác (ghostty.nix).
+-- Class của cửa sổ: hyprctl clients | grep class
+
 -- Trình quản lý file (Nautilus/Thunar) hơi trong suốt để blur (decoration.blur ở trên) xuyên qua.
 -- "đang focus / không focus"; muốn đục hẳn thì xoá rule này.
 hl.window_rule({
     name    = "file_manager_opacity",
     match   = { class = "^(org.gnome.Nautilus|thunar|Thunar)$" },
-    opacity = "0.92 0.85",
+    opacity = "0.85 0.65",
+})
+
+-- Chrome: rõ hẳn khi đang dùng, hơi trong suốt khi không focus. Hyprland làm mờ
+-- CẢ cửa sổ (chữ, video cũng mờ theo), Chrome không có kiểu "chỉ nền trong
+-- suốt" như ghostty, nên lúc focus để 1.0 cho dễ đọc.
+hl.window_rule({
+    name    = "browser_opacity",
+    match   = { class = "^(google-chrome)$" },
+    opacity = "1.0 0.65",
 })
 
 -------------------

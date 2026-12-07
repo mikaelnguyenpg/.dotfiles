@@ -19,7 +19,9 @@
     settings = {
        # --- Giao diện ---
        theme = "TokyoNight"; # Hoặc tên bất kỳ bạn tìm thấy trong ghostty +list-themes
-       background-opacity = 0.85;
+       # chỉ NỀN trong suốt, chữ vẫn rõ → để thấp được; khác thang opacity của
+       # Hyprland (làm mờ cả cửa sổ, xem bảng trong modules/desktop/hyprland.lua)
+       background-opacity = 0.65;
        background-blur-radius = 20;
   
        # --- Font chữ ---
