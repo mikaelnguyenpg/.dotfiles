@@ -15,6 +15,7 @@ in {
     ./vm.nix
     ./keyboard.nix
     ./ollama.nix
+    # ./openvpn.nix
     ./nvidia.nix
     ./pritunl.nix
     ./hyprland.nix

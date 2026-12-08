@@ -11,6 +11,8 @@ in {
   imports = import ../../modules/home/tiers.nix { inherit lib tier; }
     ++ [
       ../../modules/dev/containers.nix
+      # VPN dùng chung (Proton VPN, Pritunl: cask trong darwin.nix)
+      ../../modules/apps/vpn.nix
     ];
 
   nixpkgs.config.allowUnfree = true;

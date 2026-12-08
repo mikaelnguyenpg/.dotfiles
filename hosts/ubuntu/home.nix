@@ -15,6 +15,8 @@ in {
     ++ lib.optionals (tier == "full") [
       # App GUI trên distro không phải NixOS cần nixGL để chạy OpenGL
       ../../modules/core/nixGL.nix
+      # VPN dùng chung (Pritunl không có: cần service root, ngoài home-manager)
+      ../../modules/apps/vpn.nix
       # ../../archive/modules/ytdlp.nix
 
       # Gradia: chụp vùng → chú thích (thay cho Super+S của Hyprland/Noctalia).

@@ -1,6 +1,17 @@
 # =============================================================================
 # pritunl.nix — Pritunl VPN Client system configuration
 # =============================================================================
+# Cần service chạy bằng root nên cài ở tầng hệ thống (macOS: cask "pritunl"
+# trong hosts/macos/darwin.nix; Ubuntu: ngoài config, hoặc tải profile .ovpn
+# rồi chạy bằng openvpn — xem modules/apps/vpn.nix).
+#
+# Dùng: app "Pritunl" → Import profile → Connect. Hoặc CLI:
+#   pritunl-client add <file.tar | file.ovpn | URI> thêm profile
+#   pritunl-client list                             danh sách + ID + trạng thái
+#   pritunl-client start <ID>                       kết nối (thêm -r nếu cần nhập mật khẩu/PIN)
+#   pritunl-client stop <ID>                        ngắt
+#   pritunl-client logs <ID>                        xem log khi lỗi
+#   pritunl-client                                  giao diện TUI trong terminal
 { pkgs, ... }:
 
 {
