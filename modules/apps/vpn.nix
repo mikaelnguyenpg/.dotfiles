@@ -25,6 +25,7 @@
     # Không tự áp DNS mà server gửi về: tên miền nội bộ của VPN có thể không
     # phân giải được (truy cập bằng IP vẫn được).
     # Profile Pritunl cũng tải được dạng .ovpn → chạy bằng lệnh này (vd trên Ubuntu).
+    # NixOS: dùng NetworkManager thay thế (không sudo, có DNS): hosts/nixos/openvpn.nix
     openvpn
   ] ++ lib.optionals pkgs.stdenv.isLinux [
     # ─── Proton VPN ───────────────────────────────────────────────────────────────
