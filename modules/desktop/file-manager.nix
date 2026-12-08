@@ -8,7 +8,7 @@
 #
 # Super+E gọi lệnh `file-manager` nên hyprland.lua không cần sửa khi đổi.
 # Theo flag này còn có: tumbler (ảnh thu nhỏ cho Thunar, hosts/nixos/system.nix)
-# và icon ghim trên dock Noctalia (desktop-shell.nix).
+# và icon ghim trên dock Noctalia (profiles/noctalia/).
 # Nautilus luôn có sẵn (đi kèm GNOME), nên quay lại "nautilus" lúc nào cũng được.
 { pkgs, config, lib, ... }:
 let

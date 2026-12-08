@@ -9,6 +9,7 @@ Lưu ý: đường dẫn tương đối bên trong file (vd. `../foo.nix`) có t
 | File | Lý do archive |
 | --- | --- |
 | `modules/waybar.nix` | Đã thay bằng wayle (`modules/wayle.nix`) |
+| `modules/desktop/desktop-shell.nix` | Đã tách thành 2 bộ `modules/desktop/profiles/{noctalia,wayle}/` (2026-12) |
 | `modules/input.nix` | Config fcitx5, chưa được import |
 | `modules/flatpak.nix` | Cần input `nix-flatpak` (đang comment trong `flake.nix`) |
 | `modules/nixGL.nix.bak` | Bản backup cũ của `modules/nixGL.nix` |

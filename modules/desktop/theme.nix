@@ -1,46 +1,19 @@
 # modules/desktop/theme.nix — đổi màu toàn hệ thống (Super+T)
 #
 # Nguồn màu:
-#   - "auto": wayle (theme-provider = matugen) mỗi lần đổi wallpaper ghi
-#     ~/.cache/wayle/matugen-colors.json → systemd path unit thấy file đổi →
-#     chạy theme-sync → đổ màu sang ghostty, rofi, viền cửa sổ Hyprland.
+#   - "auto": thanh của bộ đang chọn (noctalia / wayle) mỗi lần đổi wallpaper
+#     ghi một file màu → systemd path unit thấy file đổi → chạy theme-sync →
+#     đổ màu sang ghostty, rofi, viền cửa sổ Hyprland.
 #   - theme cố định (tokyonight, catppuccin, gruvbox, nord): bảng màu bên dưới.
 # Chế độ đang chọn lưu ở ~/.local/state/theme/mode. File màu sinh ra nằm ở
 # ~/.cache/theme/ (config Nix chỉ "nạp" các file này, không bị ghi đè).
-# Bước 2 (chưa làm): hyprlock, mako. Thanh wayle luôn theo wallpaper.
+#
+# File này DÙNG CHUNG. Phần riêng của từng bộ (file màu ở đâu, đọc thế nào,
+# đổi màu thanh ra sao) do profiles/<bộ>/theme.nix điền vào my.desktop.theme.*.
 { pkgs, config, lib, ... }:
 let
   cache = "${config.xdg.cacheHome}/theme";
-
-  # Nguồn màu "theo wallpaper" tuỳ shell (modules/desktop/desktop-shell.nix):
-  #   wayle    → JSON matugen wayle tự ghi
-  #   noctalia → file text "tên #hex" do template bên dưới sinh ra mỗi lần đổi màu
-  isNoctalia = config.my.desktop.shell == "noctalia";
-  colorsFile =
-    if isNoctalia then "${cache}/noctalia-colors.txt"
-    else "${config.xdg.cacheHome}/wayle/matugen-colors.json";
-  noctaliaTemplate = pkgs.writeText "noctalia-colors.tpl" ''
-    <* for name, value in colors *>
-    {{ name }} {{ value.default.hex }}
-    <* endfor *>
-  '';
-  readColors =
-    if isNoctalia then ''
-      while read -r k v; do
-        [[ "$v" =~ ^#[0-9a-fA-F]{6}$ ]] && C[$k]=$v
-      done < "$src"
-    '' else ''
-      m=$(jq -r '.mode // "dark"' "$src")
-      # Một lần jq: in "tên màu" mỗi dòng; chỉ nhận mã hex hợp lệ.
-      while read -r k v; do
-        [[ "$v" =~ ^#[0-9a-fA-F]{6}$ ]] && C[$k]=$v
-      done < <(jq -r --arg m "$m" '.colors | to_entries[] | "\(.key) \(.value[$m].color)"' "$src")
-    '';
-  # Tên palette builtin của Noctalia tương ứng theme cố định
-  noctaliaScheme = {
-    auto = "wallpaper m3-tonal-spot"; tokyonight = "builtin Tokyo-Night";
-    catppuccin = "builtin Catppuccin"; gruvbox = "builtin Gruvbox"; nord = "builtin Nord";
-  };
+  inherit (config.my.desktop.theme) colorsFile readColors onModeChange;
 
   # Bảng màu theme cố định: bg bgalt fg muted accent accent2 onaccent urgent | tên theme ghostty
   fixedThemes = {
@@ -151,43 +124,51 @@ let
       *) exit 0 ;;
     esac
     echo "$new" > "$state/mode"
-    ${lib.optionalString isNoctalia ''
-      # Thanh Noctalia cũng đổi theo (wayle thì luôn theo wallpaper)
-      case "$new" in
-        ${lib.concatStrings (lib.mapAttrsToList (k: v: "${k}) noctalia msg color-scheme-set ${v} >/dev/null 2>&1 ;; ") noctaliaScheme)}
-      esac
-    ''}
+    ${onModeChange}
     ${theme-sync}/bin/theme-sync >/dev/null
     ${pkgs.libnotify}/bin/notify-send -a theme -t 2000 "Theme: $new"
   '';
 in {
-  home.packages = [ theme-sync theme-menu ];
-
-  # Noctalia: mỗi lần đổi palette thì render template → file màu cho theme-sync
-  programs.noctalia.settings.theme.templates.user.theme_sync = lib.mkIf isNoctalia {
-    input_path = "${noctaliaTemplate}";
-    output_path = "${cache}/noctalia-colors.txt";
+  # Mỗi bộ (profiles/<bộ>/theme.nix) điền 3 giá trị này.
+  options.my.desktop.theme = {
+    colorsFile = lib.mkOption {
+      type = lib.types.str;
+      description = "File màu theo wallpaper mà thanh của bộ ghi ra (theme-sync đọc, path unit theo dõi).";
+    };
+    readColors = lib.mkOption {
+      type = lib.types.lines;
+      description = "Đoạn bash đọc \"$src\" vào mảng C[tên]=#hex (tên theo Material: surface, primary, ...).";
+    };
+    onModeChange = lib.mkOption {
+      type = lib.types.lines;
+      default = "";
+      description = "Đoạn bash chạy trong Super+T sau khi chọn chế độ \"$new\" (vd đổi màu thanh).";
+    };
   };
 
-  # ghostty nạp file màu SAU config chính ("?" = bỏ qua nếu chưa có file)
-  programs.ghostty.settings.config-file = [ "?${cache}/ghostty" ];
-  # rofi dùng theme sinh ra
-  programs.rofi.theme = "${cache}/rofi.rasi";
+  config = {
+    home.packages = [ theme-sync theme-menu ];
 
-  # Chạy theme-sync khi shell ghi bảng màu mới (đổi wallpaper)
-  systemd.user.services.theme-sync = {
-    Unit = { Description = "Đổ màu theme sang ghostty/rofi/Hyprland"; After = [ "graphical-session.target" ]; };
-    Service = { Type = "oneshot"; ExecStart = "${theme-sync}/bin/theme-sync"; };
-    Install.WantedBy = [ "graphical-session.target" ];
-  };
-  systemd.user.paths.theme-sync = {
-    Unit.Description = "Theo dõi bảng màu theo wallpaper (wayle/noctalia)";
-    Path.PathChanged = colorsFile;
-    Install.WantedBy = [ "default.target" ];
-  };
+    # ghostty nạp file màu SAU config chính ("?" = bỏ qua nếu chưa có file)
+    programs.ghostty.settings.config-file = [ "?${cache}/ghostty" ];
+    # rofi dùng theme sinh ra
+    programs.rofi.theme = "${cache}/rofi.rasi";
 
-  # Lần đầu (chưa có file) thì sinh ngay để rofi không thiếu theme
-  home.activation.themeSync = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    [ -f "${cache}/rofi.rasi" ] || ${theme-sync}/bin/theme-sync >/dev/null 2>&1 || true
-  '';
+    # Chạy theme-sync khi shell ghi bảng màu mới (đổi wallpaper)
+    systemd.user.services.theme-sync = {
+      Unit = { Description = "Đổ màu theme sang ghostty/rofi/Hyprland"; After = [ "graphical-session.target" ]; };
+      Service = { Type = "oneshot"; ExecStart = "${theme-sync}/bin/theme-sync"; };
+      Install.WantedBy = [ "graphical-session.target" ];
+    };
+    systemd.user.paths.theme-sync = {
+      Unit.Description = "Theo dõi bảng màu theo wallpaper (wayle/noctalia)";
+      Path.PathChanged = colorsFile;
+      Install.WantedBy = [ "default.target" ];
+    };
+
+    # Lần đầu (chưa có file) thì sinh ngay để rofi không thiếu theme
+    home.activation.themeSync = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      [ -f "${cache}/rofi.rasi" ] || ${theme-sync}/bin/theme-sync >/dev/null 2>&1 || true
+    '';
+  };
 }

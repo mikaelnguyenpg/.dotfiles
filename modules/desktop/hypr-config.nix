@@ -5,7 +5,7 @@
      cursor-theme = "Adwaita";
      cursor-size = 24;
      # Icon cho app GTK (Thunar, Nautilus, ...). Không đụng gtk-theme: khoá đó
-     # do Noctalia đổi theo sáng/tối (modules/desktop/desktop-shell.nix).
+     # do Noctalia đổi theo sáng/tối (modules/desktop/profiles/noctalia/).
      icon-theme = "Papirus-Dark";
    };
   };

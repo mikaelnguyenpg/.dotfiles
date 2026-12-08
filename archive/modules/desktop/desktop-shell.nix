@@ -1,23 +1,33 @@
-# modules/desktop/desktop-shell.nix — chọn desktop shell (thanh trên + wallpaper)
+# modules/desktop/desktop-shell.nix — phần DÙNG CHUNG cho 2 bộ desktop:
+# lệnh `shell-ctl`, `bar-style`, và option my.desktop.shell (tên bộ đang chạy).
 #
-#   ĐỔI SHELL: sửa `default` của my.desktop.shell bên dưới rồi `make nixos`
-#   (đăng xuất / đăng nhập lại nếu thanh cũ chưa tắt hẳn).
+#   CHỌN BỘ: sửa `profile` trong modules/home/desktop.nix rồi `make nixos`,
+#   sau đó đăng xuất / đăng nhập lại.
 #
-#   "wayle"    — modules/desktop/wayle.nix (Rust + GTK4, gọn, Super+B đổi kiểu thanh)
-#   "noctalia" — cấu hình ngay dưới đây (C++ native, nhiều tính năng: launcher,
-#                control center, dock, lock screen, OSD...; ZaneyOS dùng cái này)
+#   "noctalia" — modules/desktop/profiles/noctalia/ (C++ native, nhiều tính năng:
+#                launcher, control center, dock, lock screen, OSD...)
+#   "wayle"    — modules/desktop/profiles/wayle/ (thanh wayle + các tool rời)
+#
+# Mỗi bộ lo CẢ BỘ, không chỉ thanh trên:
+#
+#   Việc                 "noctalia" (mặc định)        "wayle"
+#   thanh/wallpaper/màu  Noctalia                     wayle (wayle/bar.nix)
+#   khoá màn hình        lockscreen của Noctalia      hyprlock
+#   idle (10' tự khoá)   idle của Noctalia            hypridle
+#   thông báo            daemon của Noctalia          mako (wayle/mako.nix)
+#   clipboard (Super+V)  panel clipboard Noctalia     cliphist + rofi
+#   menu nguồn (Super+X) launcher /session Noctalia   rofi power-menu
+#   polkit               agent của Noctalia           hyprpolkitagent
+#   pin yếu              Noctalia                     batsignal
+#   icon mạng/bluetooth  widget trên thanh Noctalia   nm-applet, blueman-applet
 #
 # Cả hai đều: tự đổi wallpaper 5' từ Wallpaper-Bank, màu theo wallpaper.
-# Những thứ GIỮ NGUYÊN dù chọn shell nào: thông báo (mako, Super+N), khoá
-# màn hình (hyprlock), idle (hypridle), rofi, phím tắt.
-# Phím phụ thuộc shell đi qua lệnh `shell-ctl` nên hyprland.lua không cần sửa.
+# Dùng chung: rofi (Super+R), phím tắt, theme-sync (Super+T).
+# Phím phụ thuộc shell đi qua lệnh `shell-ctl` (autostart cũng vậy) nên
+# hyprland.lua không cần sửa khi đổi.
 { pkgs, config, lib, ... }:
 let
   shell = config.my.desktop.shell;
-  viz = config.my.desktop.barVisualizer;
-  # ID .desktop của trình quản lý file đang chọn (file-manager.nix), ghim lên dock
-  fmDesktopId = if config.my.desktop.fileManager == "thunar" then "thunar" else "org.gnome.Nautilus";
-  wallpaperBank = "${config.home.homeDirectory}/Pictures/Wallpaper-Bank/wallpapers";
   notify = "${pkgs.libnotify}/bin/notify-send";
 
   # Sửa nhiều khoá trong settings.toml của Noctalia trong MỘT lần ghi.
@@ -173,10 +183,42 @@ let
 
   shell-ctl = pkgs.writeShellScriptBin "shell-ctl" ''
     # shell-ctl wall-next | wall-prev | wall-set <ảnh> | wall-pick | launcher | shot | settings | bar-style | dock
+    #           autostart | lock | lock-suspend | power | clipboard | dnd | mute-signal
     shell="${shell}"
     cmd="''${1:-}"; shift || true
+    # Chạy nền, tách khỏi script (dùng cho autostart)
+    bg() { ${pkgs.util-linux}/bin/setsid -f "$@" >/dev/null 2>&1; }
     case "$shell:$cmd" in
       *:bar-style)           ${bar-style}/bin/bar-style "$@" ;;
+
+      # ── Autostart (hyprland.lua gọi lúc Hyprland khởi động) ────────────────
+      # Safety net: service home-manager chỉ tự start khi Hyprland chạy qua UWSM.
+      noctalia:autostart)    systemctl --user start noctalia.service ;;
+      wayle:autostart)       systemctl --user start hypridle.service
+                             systemctl --user start wayle.service
+                             bg mako
+                             bg wl-paste --watch cliphist store
+                             bg hyprpolkitagent
+                             bg nm-applet --indicator
+                             bg blueman-applet ;;
+
+      # ── Khoá / nguồn ───────────────────────────────────────────────────────
+      noctalia:lock)         noctalia msg session lock ;;
+      noctalia:lock-suspend) noctalia msg session lock-and-suspend ;;
+      noctalia:power)        noctalia msg panel-toggle launcher /session ;;
+      wayle:lock)            hyprlock ;;
+      # Lock trước rồi mới suspend, tránh lộ màn hình vài giây lúc chờ ngủ
+      wayle:lock-suspend)    hyprlock & sleep 1 && systemctl suspend ;;
+      wayle:power)           power-menu ;;
+
+      # ── Clipboard / thông báo ──────────────────────────────────────────────
+      noctalia:clipboard)    noctalia msg panel-toggle clipboard ;;
+      noctalia:dnd)          noctalia msg notification-dnd-toggle ;;
+      noctalia:mute-signal)  ${notify} -a shell "Chưa hỗ trợ trên Noctalia" "Tắt riêng thông báo Signal chỉ có ở bộ wayle (mako). Dùng Super+N (Không làm phiền)." ;;
+      wayle:clipboard)       cliphist list | rofi -dmenu | cliphist decode | wl-copy ;;
+      wayle:dnd)             notif-mode do-not-disturb ;;
+      wayle:mute-signal)     notif-mode mute-signal ;;
+
       wayle:wall-next)       wayle wallpaper next ;;
       wayle:wall-prev)       wayle wallpaper previous ;;
       wayle:wall-set)        wayle wallpaper set "$*" ;;
@@ -198,106 +240,17 @@ let
       noctalia:wall-set)     noctalia msg wallpaper-set "$*" ;;
       noctalia:settings)     noctalia msg settings-toggle ;;
       noctalia:dock)         noctalia msg dock-toggle ;;
-      *) echo "Dùng: shell-ctl wall-next|wall-prev|wall-set <ảnh>|wall-pick|launcher|shot|settings|bar-style [kiểu]|dock  (shell: $shell)" >&2; exit 2 ;;
+      *) echo "Dùng: shell-ctl wall-next|wall-prev|wall-set <ảnh>|wall-pick|launcher|shot|settings|bar-style [kiểu]|dock|autostart|lock|lock-suspend|power|clipboard|dnd|mute-signal  (shell: $shell)" >&2; exit 2 ;;
     esac
   '';
 in {
   options.my.desktop.shell = lib.mkOption {
     type = lib.types.enum [ "wayle" "noctalia" ];
-    default = "noctalia"; # ← ĐỔI Ở ĐÂY: "wayle" | "noctalia"
-    description = "Desktop shell (thanh trên + wallpaper) dùng trên Hyprland.";
+    # Không có default: file bộ (profiles/*/default.nix) tự đặt giá trị.
+    # Đổi bộ ở modules/home/desktop.nix, KHÔNG sửa ở đây.
+    description = "Bộ desktop đang chạy (do profiles/<bộ> đặt).";
   };
 
-  # Visualizer âm thanh trên thanh trên (chỉ Noctalia). Đổi rồi `make nixos`.
-  # Lưu ý: chỉnh widget này trong Settings của Noctalia sẽ đè các giá trị ở đây.
-  options.my.desktop.barVisualizer = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      default = false; # ← BẬT/TẮT: false = bỏ khỏi thanh
-      description = "Hiện visualizer âm thanh trên thanh Noctalia.";
-    };
-    width = lib.mkOption {
-      type = lib.types.ints.between 8 1000;
-      default = 120; # ← độ rộng (px), tăng nếu muốn to hơn
-      description = "Độ rộng visualizer.";
-    };
-    bands = lib.mkOption {
-      type = lib.types.ints.between 2 256;
-      default = 24; # ← số cột sóng
-      description = "Số cột sóng của visualizer.";
-    };
-  };
-
-  config = lib.mkMerge [
-    { home.packages = [ shell-ctl bar-style ]; }
-
-    (lib.mkIf (shell == "noctalia") {
-      # Theme GTK3 giống libadwaita; template "gtk3" của Noctalia chuyển
-      # gtk-theme giữa adw-gtk3 / adw-gtk3-dark theo sáng/tối (xem theme.templates)
-      home.packages = [ pkgs.adw-gtk3 ];
-
-      programs.noctalia = {
-        enable = true;
-        systemd.enable = true;
-        # Giá trị mặc định; chỉnh trong Settings của Noctalia (Super+Shift+T)
-        # sẽ ghi đè lúc chạy. Tham khảo: example.toml trong source noctalia.
-        settings = {
-          # mako giữ việc hiện thông báo (Super+N / Super+Alt+N dùng makoctl)
-          notification.enable_daemon = false;
-          wallpaper = {
-            directory = wallpaperBank;
-            fill_mode = "crop";
-            automation = {
-              enabled = true;
-              interval_seconds = 300; # 5 phút, giống wayle
-              order = "random";
-              recursive = true;
-            };
-          };
-          # Thanh trên: như mặc định, thêm visualizer cạnh widget media
-          # (bật/tắt bằng my.desktop.barVisualizer ở trên)
-          bar.default.end =
-            [ "media" ] ++ lib.optional viz.enable "visualizer" ++ [
-              "tray" "notifications" "clipboard" "network" "bluetooth"
-              "volume" "brightness" "battery" "control-center" "session"
-            ];
-          # Giữa thanh: đồng hồ + thời tiết (cần location bên dưới)
-          bar.default.center = [ "clock" "weather" ];
-          widget.weather.type = "weather";
-          # Vị trí cho thời tiết (open-meteo, chỉ gửi toạ độ) + giờ mặt trời
-          # mọc/lặn cho night light. Có toạ độ thì không cần tra tên thành phố
-          # qua api.noctalia.dev.
-          location = {
-            address = "Hà Nội";
-            latitude = 21.0285;
-            longitude = 105.8542;
-          };
-          # Widget thanh khai báo theo dạng [widget.<tên>] + type (gạch dưới),
-          # giống [widget.media] trong `noctalia config export full`
-          widget.visualizer = lib.mkIf viz.enable {
-            type = "audio_visualizer";
-            inherit (viz) width bands;
-          };
-
-          theme = {
-            mode = "dark";
-            source = "wallpaper"; # màu theo wallpaper (Super+T đổi được)
-            # App GTK (Thunar = GTK3, Nautilus = GTK4) theo màu + sáng/tối của
-            # Noctalia: mỗi lần đổi màu, Noctalia ghi ~/.config/gtk-{3,4}.0/noctalia.css,
-            # thêm @import vào gtk.css, rồi đổi gtk-theme (adw-gtk3 / adw-gtk3-dark).
-            # Tắt: bỏ id ra khỏi list, rồi xoá dòng @import trong gtk.css (hoặc
-            # chạy undo-gtk3.sh / undo-gtk4.sh trong share/noctalia/assets/templates).
-            templates.builtin_ids = [ "gtk3" "gtk4" ];
-          };
-          # Dock (Super+Shift+B bật/tắt; `dock-toggle` nhớ lựa chọn qua lần đăng nhập)
-          dock = {
-            enabled = false;
-            auto_hide = false;
-            # ID file .desktop (không đuôi), xem ~/.nix-profile/share/applications
-            pinned = [ "com.mitchellh.ghostty" "google-chrome" fmDesktopId "code" "signal" ];
-          };
-        };
-      };
-    })
-  ];
+  config.home.packages = [ shell-ctl bar-style ];
 }
+

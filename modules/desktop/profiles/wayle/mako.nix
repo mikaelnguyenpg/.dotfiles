@@ -1,4 +1,6 @@
-{ pkgs, ... }:
+# modules/desktop/profiles/wayle/mako.nix — thông báo của bộ "wayle".
+# (bộ "noctalia" dùng daemon thông báo của Noctalia: notification.enable_daemon)
+{ pkgs, config, lib, ... }:
 let
   # Bật/tắt 1 mode của mako rồi báo trạng thái mới (thông báo này luôn hiện
   # vì đặt urgency critical — xem section bên dưới).

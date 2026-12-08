@@ -1,4 +1,4 @@
-# modules/desktop/wayle.nix
+# modules/desktop/profiles/wayle/bar.nix — thanh wayle của bộ "wayle"
 # HyprPanel is archived (2026-04-27); upstream migrated to Wayle
 # (https://wayle.app). Wayle's `services.wayle` home-manager module manages
 # its own systemd user service, so no autostart needed in hyprland.lua.
@@ -6,7 +6,6 @@
 let
   wallpaperDir = "${config.home.homeDirectory}/Pictures/Wallpapers";
   wallpaperBank = "${config.home.homeDirectory}/Pictures/Wallpaper-Bank/wallpapers";
-  isWayle = config.my.desktop.shell == "wayle";
 
   # TẠM THỜI (2026-11): nixpkgs @ f4a03c0 link wayle với sqlite của hệ thống
   # nhưng package quên khai báo sqlite -> "ld: cannot find -lsqlite3".
@@ -17,7 +16,7 @@ let
       buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.sqlite ];
     });
 
-  # Super+B (bar-style) nằm ở modules/desktop/desktop-shell.nix, dùng chung cho wayle/noctalia.
+  # Super+B (bar-style): scripts.nix cùng thư mục.
 in {
   # Gom vài wallpaper vào 1 thư mục để wayle list/cycle được (giữ luôn 3 hình
   # mặc định của Hyprland — wall0/1/2.png, trong đó có hình "cô gái ngồi" —
@@ -50,8 +49,7 @@ in {
     use_xdg_state = True
   '';
 
-  # Chỉ bật khi chọn shell "wayle" (xem modules/desktop/desktop-shell.nix)
-  services.wayle = lib.mkIf isWayle {
+  services.wayle = {
     enable = true;
     package = wayle;
     autoInstallDependencies = true;
@@ -69,7 +67,7 @@ in {
       ];
       # Auto-retheme: đổi wallpaper (qua `wayle wallpaper set ...`) là màu bar/
       # dropdown tự đổi theo (Material You), nhờ matugen trích màu từ ảnh.
-      # Cần package matugen + swww (xem hypr-daemons.nix).
+      # Cần package matugen + swww (modules/desktop/hypr-daemons.nix).
       styling.theme-provider = "matugen";
       wallpaper = {
         cycling-enabled = true;

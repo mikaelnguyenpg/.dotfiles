@@ -24,8 +24,8 @@ let
       "󰐥  Tắt máy" \
       | rofi -dmenu -i -p "Nguồn" -no-custom -theme-str 'listview { lines: 5; }')
     case "$choice" in
-      *"Khoá"*)       hyprlock ;;
-      *"Ngủ"*)        hyprlock & sleep 1 && systemctl suspend ;;
+      *"Khoá"*)       shell-ctl lock ;;
+      *"Ngủ"*)        shell-ctl lock-suspend ;;
       *"Đăng xuất"*)  confirm "Đăng xuất" && hyprctl dispatch 'hl.dsp.exit()' ;;
       *"Khởi động"*)  confirm "Khởi động lại" && systemctl reboot ;;
       *"Tắt máy"*)    confirm "Tắt máy" && systemctl poweroff ;;

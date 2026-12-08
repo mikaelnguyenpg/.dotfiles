@@ -43,7 +43,7 @@ hl.layer_rule({
     match = { namespace = "^(wayle-bar-.*)$" },
     blur  = true,
 })
--- Noctalia (khi chọn shell "noctalia", xem modules/desktop/desktop-shell.nix)
+-- Noctalia (khi chọn shell "noctalia", xem modules/home/desktop.nix)
 hl.layer_rule({
     name  = "noctalia_blur",
     match = { namespace = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$" },
@@ -84,19 +84,10 @@ hl.window_rule({
 -------------------
 
 hl.on("hyprland.start", function()
-    -- Safety net: shell/hypridle (home-manager services) chỉ tự start khi
-    -- Hyprland được launch qua UWSM (activate graphical-session.target). Nếu
-    -- GDM lỡ chọn nhầm entry "Hyprland" thường, start thẳng từng service.
-    -- Mỗi unit một lệnh riêng: shell không được chọn thì unit không tồn tại,
-    -- lệnh đó lỗi nhưng không kéo theo các unit khác.
-    hl.exec_cmd("systemctl --user start hypridle.service")
-    hl.exec_cmd("systemctl --user start wayle.service")
-    hl.exec_cmd("systemctl --user start noctalia.service")
-    hl.exec_cmd("mako")
-    hl.exec_cmd("wl-paste --watch cliphist store")
-    hl.exec_cmd("hyprpolkitagent")
-    hl.exec_cmd("nm-applet --indicator")
-    hl.exec_cmd("blueman-applet")
+    -- Shell, thông báo, clipboard, polkit, tray... tuỳ bộ đang chọn
+    -- (profile trong modules/home/desktop.nix) → `shell-ctl autostart` lo,
+    -- xem modules/desktop/profiles/*/scripts.nix.
+    hl.exec_cmd("shell-ctl autostart")
     hl.exec_cmd("fcitx5 -d")
 end)
 
@@ -114,7 +105,7 @@ end
 --# Super+K | Bảng tra phím tắt (gõ để lọc)
 bind(mod .. " + K", "hypr-keys")
 --# Super+X | Menu nguồn: khoá / đăng xuất / ngủ / khởi động lại / tắt máy
-bind(mod .. " + X", "power-menu")
+bind(mod .. " + X", "shell-ctl power")
 
 --# Super+Return | Mở terminal (ghostty)
 bind(mod .. " + Return", term)
@@ -127,7 +118,7 @@ bind(mod .. " + R", "rofi -show drun")
 --# Super+D | Mở ứng dụng (launcher của Noctalia; wayle thì rofi)
 bind(mod .. " + D", "shell-ctl launcher")
 --# Super+V | Lịch sử clipboard
-bind(mod .. " + V", "cliphist list | rofi -dmenu | cliphist decode | wl-copy")
+bind(mod .. " + V", "shell-ctl clipboard")
 --# Super+Alt+P | Mật khẩu Bitwarden (rofi-rbw): chọn mục → tự gõ user/pass
 bind(mod .. " + ALT + P", "rofi-rbw")
 --# Super+T | Đổi theme màu (theo wallpaper / Tokyo Night / Catppuccin / Gruvbox / Nord)
@@ -145,15 +136,13 @@ bind(mod .. " + SHIFT + N", "shell-ctl wall-next")
 --# Super+Shift+P | Wallpaper trước đó
 bind(mod .. " + SHIFT + P", "shell-ctl wall-prev")
 --# Super+Shift+L | Khoá màn hình
-bind(mod .. " + SHIFT + L", "hyprlock")
--- Lock màn hình trước rồi mới suspend, tránh lộ màn hình vài giây lúc chờ ngủ
+bind(mod .. " + SHIFT + L", "shell-ctl lock")
 --# Super+Shift+S | Khoá rồi ngủ (suspend)
-bind(mod .. " + SHIFT + S", "hyprlock & sleep 1 && systemctl suspend")
--- Tắt/bật thông báo (xem modules/desktop/mako.nix)
+bind(mod .. " + SHIFT + S", "shell-ctl lock-suspend")
 --# Super+N | Bật/tắt Không làm phiền
-bind(mod .. " + N", "notif-mode do-not-disturb")
---# Super+Alt+N | Bật/tắt thông báo Signal
-bind(mod .. " + ALT + N", "notif-mode mute-signal")
+bind(mod .. " + N", "shell-ctl dnd")
+--# Super+Alt+N | Bật/tắt thông báo Signal (chỉ bộ wayle)
+bind(mod .. " + ALT + N", "shell-ctl mute-signal")
 
 --# Super+F | Phóng to cửa sổ (vẫn thấy thanh trên & khoảng cách)
 hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
@@ -194,7 +183,7 @@ end)
 bind("Print", [[grim -g "$(slurp)" - | wl-copy]])
 --# Shift+Print | Chụp cả màn hình → clipboard
 bind("SHIFT + Print", "grim - | wl-copy")
--- Noctalia: annotator của Noctalia; wayle: satty (modules/desktop/desktop-shell.nix)
+-- Noctalia: annotator của Noctalia; wayle: satty (modules/desktop/profiles/*/scripts.nix)
 --# Super+S | Chụp vùng → vẽ/chú thích → ✓ copy vào clipboard (nút lưu → ~/Pictures/Screenshots)
 bind(mod .. " + S", "shell-ctl shot")
 
