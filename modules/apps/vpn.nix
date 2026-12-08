@@ -27,7 +27,7 @@
     # Profile Pritunl cũng tải được dạng .ovpn → chạy bằng lệnh này (vd trên Ubuntu).
     # NixOS: dùng NetworkManager thay thế (không sudo, có DNS): hosts/nixos/openvpn.nix
     openvpn
-  ] ++ lib.optionals pkgs.stdenv.isLinux [
+  ] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
     # ─── Proton VPN ───────────────────────────────────────────────────────────────
     # App GUI: mở "Proton VPN" từ launcher → đăng nhập → Connect.
     # Chỉ có bản Linux trong Nix; macOS cài cask "protonvpn" (darwin.nix).
