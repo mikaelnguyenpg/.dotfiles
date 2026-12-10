@@ -77,8 +77,9 @@ let
                     bg mako
                     bg wl-paste --watch cliphist store
                     bg hyprpolkitagent
-                    bg nm-applet --indicator
-                    bg blueman-applet ;;
+                    # XDG autostart (UWSM) thường đã chạy 2 applet này
+                    pgrep -x nm-applet >/dev/null || bg nm-applet --indicator
+                    pgrep -f blueman-applet >/dev/null || bg blueman-applet ;;
 
       # Khoá / nguồn
       lock)         hyprlock ;;

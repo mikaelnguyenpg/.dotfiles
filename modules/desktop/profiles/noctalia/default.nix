@@ -39,6 +39,14 @@ in {
     # gtk-theme giữa adw-gtk3 / adw-gtk3-dark theo sáng/tối (xem theme.templates)
     home.packages = [ pkgs.adw-gtk3 ];
 
+    # nm-applet / blueman-applet tự chạy lúc đăng nhập (XDG autostart của
+    # package networkmanagerapplet, blueman trong hypr-daemons.nix) → icon
+    # wifi/bluetooth trùng với widget của Noctalia. Hidden=true ở
+    # ~/.config/autostart đè file cùng tên của package → không tự chạy nữa.
+    # App vẫn cài: nm-connection-editor, blueman-manager mở tay được.
+    xdg.configFile."autostart/nm-applet.desktop".text = "[Desktop Entry]\nHidden=true\n";
+    xdg.configFile."autostart/blueman.desktop".text = "[Desktop Entry]\nHidden=true\n";
+
     # Noctalia thoát với mã 0 khi mất kết nối Wayland (vd lỗi lúc khoá/ngủ) →
     # on-failure không restart, thanh/dock biến mất. "always" để tự hiện lại
     # (stop khi logout vẫn được tôn trọng).
