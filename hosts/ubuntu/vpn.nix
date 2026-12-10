@@ -16,7 +16,7 @@
 #            `sudo apt install pritunl-client-electron`)
 #
 #   vpn import ~/vpn/wireguard/ten.conf   thêm 1 lần (.ovpn → OpenVPN)
-#   vpn / vpn up ten / vpn down ten / vpn menu / vpn rm ten
+#   vpn / vpn up ten / vpn down ten / vpn check ten / vpn menu / vpn rm ten
 # File gốc để ở ~/vpn/{wireguard,openvpn}/ (chmod 700), KHÔNG để trong repo/vault.
 #
 # Lệnh tay (không qua NM): sudo $(which wg-quick) up <file.conf>,

@@ -37,6 +37,11 @@ vpn import ~/vpn/openvpn/ten.ovpn ten-ngan
 ```
 
 - `ten-ngan` là tên để gõ cho tiện; bỏ trống thì lấy theo tên file.
+- WireGuard: tên kết nối cũng là tên card mạng (tối đa 15 ký tự, chỉ chữ/số/`_`/`-`).
+  `vpn import` tự làm sạch: `Michael[Wireguard].conf` → `Michael`. File gốc giữ nguyên.
+- Import bằng giao diện: app **Advanced Network Configuration** (`nm-connection-editor`)
+  → **+** → **Import a saved VPN configuration…** — **chỉ dùng được cho OpenVPN**.
+  WireGuard chỉ import được bằng `vpn import`.
 - `vpn import` tắt chế độ tự kết nối lúc khởi động máy.
 - Sau khi import, NetworkManager giữ bản sao (kể cả khoá) trong
   `/etc/NetworkManager/system-connections/` (chỉ root đọc). File ở `~/vpn/` chỉ còn là
@@ -59,6 +64,7 @@ Bỏ qua bước này nếu muốn **mọi** traffic đi qua VPN (vd Proton, VPN
 | Danh sách (● = đang bật) | `vpn` |
 | Bật / tắt | `vpn up tên` / `vpn down tên` |
 | Đảo trạng thái | `vpn toggle tên` |
+| Kiểm tra chạy thật | `vpn check tên` (xem mục 4) |
 | Chọn bằng menu rofi | `vpn menu` |
 | Xoá | `vpn rm tên` |
 | Đổi tên | `nmcli connection modify tên connection.id tên-mới` |
@@ -73,11 +79,30 @@ ngay tại chỗ).
 
 ## 4. Kiểm tra đã kết nối
 
+`●` trong `vpn` (hay "enabled" trên giao diện) **chưa đủ**: nó chỉ nói đường hầm đã dựng
+phía máy mình. OpenVPN lên được ● thì gần như chắc đã nói chuyện với server; **WireGuard
+thì báo ● kể cả khi server tắt / sai key / port bị chặn** (UDP, không có bước "kết nối").
+
+```
+$ vpn check futurelastic
+✓ đang bật (openvpn, card tun0, IP 10.30.0.75/24)
+✓ ping 10.30.0.1: OK (118 ms)
+✓ đã nhận dữ liệu từ server (1,5KB)
+```
+
+| Dòng | Ý nghĩa |
+|---|---|
+| đang bật … IP | Đã có card mạng và IP do VPN cấp |
+| ping … OK | Gọi được 1 máy **bên trong** mạng VPN → chạy thật. Máy để ping tự đoán (gateway server gửi về, hoặc `.1` của mạng VPN); đoán sai / máy đó chặn ping thì tự chỉ: `vpn check tên 10.x.x.x` |
+| đã nhận dữ liệu | Card VPN có **nhận** byte từ server. `✗ chưa nhận byte nào` = sai key, server tắt hoặc port bị chặn |
+
+Lệnh có mã thoát 0 khi mọi thứ ổn, ≠ 0 khi có dòng ✗ (dùng được trong script).
+
+Xem sâu hơn khi lỗi:
+
 ```bash
-vpn                                   # ● trước tên
-ip -br addr | grep -E 'wg|tun'        # có card mạng với IP của VPN
-ping -c3 <gateway hoặc máy trong VPN> # 0% packet loss = chạy thật
-journalctl -u NetworkManager -f       # xem log khi kết nối lỗi
+sudo wg show                          # WireGuard: "latest handshake" + "transfer"
+journalctl -u NetworkManager -f       # log lúc bật VPN
 ```
 
 ---
@@ -139,4 +164,5 @@ Sửa đúng file của máy đó (`hosts/<máy>/vpn.nix`) rồi `make nixos` / 
 | Bật được nhưng tên miền nội bộ không phân giải | Đang chạy `sudo openvpn` tay (không áp DNS) → dùng `vpn up` (qua NetworkManager) |
 | Pritunl import được nhưng không connect | Xem `pritunl-client logs <ID>`; nếu log báo không có server (`remotes=[]`), thử tải `.ovpn` rồi `vpn import` |
 | Bấm trên thanh không có hộp nhập mật khẩu | Dùng `vpn up tên` trong terminal |
-| `vpn import` báo lỗi tên interface (WireGuard) | Tên file `.conf` dài quá 15 ký tự hoặc có ký tự lạ → đổi tên file ngắn lại rồi import |
+| Import `.conf` trong nm-connection-editor báo "wasn't a valid OpenVPN client configuration" | App chỉ import được OpenVPN → dùng `vpn import file.conf` |
+| WireGuard ● nhưng không vào được gì | `vpn check tên`; nếu "chưa nhận byte nào": kiểm tra key, server, port |

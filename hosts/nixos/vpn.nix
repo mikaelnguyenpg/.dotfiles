@@ -14,6 +14,7 @@
 #   vpn import ~/vpn/wireguard/ten.conf      thêm 1 lần (.ovpn → OpenVPN)
 #   vpn                                      danh sách, ● = đang bật
 #   vpn up ten / vpn down ten / vpn toggle ten
+#   vpn check ten                            kiểm tra chạy thật (ping + có nhận dữ liệu)
 #   vpn menu                                 chọn bằng rofi
 #   vpn rm ten                               xoá
 # Không cần sudo; NetworkManager tự áp DNS của VPN và tự kết nối lại.
