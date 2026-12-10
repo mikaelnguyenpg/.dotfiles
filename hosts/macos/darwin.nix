@@ -5,6 +5,10 @@
 let
   constants = import ./constants.nix;
 in {
+  imports = [
+    ./vpn.nix   # mọi VPN của máy này
+  ];
+
   nixpkgs.hostPlatform = constants.system;
 
   # nix-darwin mới bắt buộc khai báo user chính (dùng cho homebrew, system.defaults)
@@ -17,9 +21,7 @@ in {
     casks = [
       "utm"           # GUI VM
       "wezterm"       # terminal (nếu không dùng bản Nix)
-      # VPN (CLI wireguard/openvpn ở modules/apps/vpn.nix)
-      "protonvpn"     # Proton VPN: mở app → đăng nhập → Connect
-      "pritunl"       # Pritunl: mở app → Import profile → Connect
+      # VPN: hosts/macos/vpn.nix
     ];
     brews = [];       # CLI qua brew, thường để trống vì Nix làm tốt hơn
   };

@@ -16,7 +16,6 @@ let
     ../../modules/apps/media.nix
     ../../modules/apps/productivity.nix
     ../../modules/apps/passwords.nix
-    ../../modules/apps/vpn.nix
   ];
 in {
   imports = import ../../modules/home/tiers.nix { inherit lib tier; }

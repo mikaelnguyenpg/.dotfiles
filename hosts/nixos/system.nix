@@ -15,9 +15,8 @@ in {
     ./vm.nix
     ./keyboard.nix
     ./ollama.nix
-    ./openvpn.nix
     ./nvidia.nix
-    ./pritunl.nix
+    ./vpn.nix         # mọi VPN: WireGuard, OpenVPN, Pritunl, Proton
     ./hyprland.nix
     ./power.nix
   ];
