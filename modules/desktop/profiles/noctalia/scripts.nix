@@ -160,7 +160,7 @@ let
       wall-set)     noctalia msg wallpaper-set "$*" ;;
       # Super+S: chụp vùng → vẽ/chú thích → copy (không tự lưu; nút lưu → ~/Pictures/Screenshots)
       shot)         noctalia msg screenshot-region --annotate --copy-to-clipboard \
-                      --no-save-to-file --close-on-copy --directory "$HOME/Pictures/Screenshots" ;;
+                      --no-save-to-file --directory "$HOME/Pictures/Screenshots" ;;
       settings)     noctalia msg settings-toggle ;;
       dock)         noctalia msg dock-toggle ;;
 
