@@ -23,7 +23,7 @@
     btop           # system monitor TUI: CPU/RAM/disk/network real-time
   ]
   # ── Clipboard (chỉ Linux; macOS có sẵn pbcopy/pbpaste) ─────────
-  ++ lib.optionals pkgs.stdenv.isLinux [
+  ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
     xclip          # clipboard CLI for X11
     wl-clipboard   # clipboard CLI for Wayland
   ];
