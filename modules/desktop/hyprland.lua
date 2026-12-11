@@ -119,6 +119,8 @@ bind(mod .. " + R", "rofi -show drun")
 bind(mod .. " + D", "shell-ctl launcher")
 --# Super+V | Lịch sử clipboard
 bind(mod .. " + V", "shell-ctl clipboard")
+--# Super+. | Chọn emoji (gõ để tìm, Enter là dán vào cửa sổ đang mở)
+bind(mod .. " + period", "shell-ctl emoji")
 --# Super+Alt+P | Mật khẩu Bitwarden (rofi-rbw): chọn mục → tự gõ user/pass
 bind(mod .. " + ALT + P", "rofi-rbw")
 --# Super+T | Đổi theme màu (theo wallpaper / Tokyo Night / Catppuccin / Gruvbox / Nord)

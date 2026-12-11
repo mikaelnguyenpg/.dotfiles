@@ -43,6 +43,7 @@
 
   home.packages = with pkgs; [
     cliphist          # lịch sử clipboard (Super+V)
+    rofimoji wtype    # chọn emoji (Super+.) và gõ vào cửa sổ
     hyprpolkitagent   # hộp xác thực admin
   ];
 }

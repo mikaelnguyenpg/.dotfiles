@@ -9,6 +9,7 @@
 #   idle (10' tự khoá)   idle của Noctalia            hypridle
 #   thông báo            daemon của Noctalia          mako (wayle/mako.nix)
 #   clipboard (Super+V)  panel clipboard Noctalia     cliphist + rofi
+#   emoji (Super+.)      launcher /emo Noctalia       rofimoji + rofi
 #   menu nguồn (Super+X) launcher /session Noctalia   rofi power-menu
 #   polkit               agent của Noctalia           hyprpolkitagent
 #   pin yếu              Noctalia                     batsignal
@@ -17,7 +18,7 @@
 #
 # Mỗi bộ = một thư mục modules/desktop/profiles/<bộ>/, phải cung cấp:
 #   - lệnh `shell-ctl` (scripts.nix) với ĐỦ các lệnh con mà hyprland.lua /
-#     rofi.nix gọi: autostart lock lock-suspend power clipboard dnd mute-signal
+#     rofi.nix gọi: autostart lock lock-suspend power clipboard emoji dnd mute-signal
 #     launcher wall-pick wall-next wall-prev wall-set shot settings dock bar-style
 #   - lệnh `bar-style` (Super+B)
 #   - my.desktop.theme.* (theme.nix): file màu theo wallpaper cho theme-sync

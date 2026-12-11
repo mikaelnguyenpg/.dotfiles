@@ -89,6 +89,8 @@ let
 
       # Clipboard / thông báo
       clipboard)    cliphist list | rofi -dmenu | cliphist decode | wl-copy ;;
+      # Chọn emoji bằng rofi; Enter = gõ vào cửa sổ đang mở (wtype), kèm copy
+      emoji)        rofimoji --selector rofi --typer wtype --clipboarder wl-copy --action type copy ;;
       dnd)          notif-mode do-not-disturb ;;
       mute-signal)  notif-mode mute-signal ;;
 
@@ -105,7 +107,7 @@ let
       settings)     wayle panel settings ;;
       dock)         ${notify} -a shell "Dock chỉ có ở bộ noctalia" "Đổi bộ trong modules/home/desktop.nix" ;;
 
-      *) echo "Dùng: shell-ctl autostart|lock|lock-suspend|power|clipboard|dnd|mute-signal|launcher|wall-pick|wall-next|wall-prev|wall-set <ảnh>|shot|settings|dock|bar-style [kiểu]  (bộ wayle)" >&2; exit 2 ;;
+      *) echo "Dùng: shell-ctl autostart|lock|lock-suspend|power|clipboard|emoji|dnd|mute-signal|launcher|wall-pick|wall-next|wall-prev|wall-set <ảnh>|shot|settings|dock|bar-style [kiểu]  (bộ wayle)" >&2; exit 2 ;;
     esac
   '';
 in {

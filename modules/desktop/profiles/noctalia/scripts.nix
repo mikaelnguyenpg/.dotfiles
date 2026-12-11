@@ -147,6 +147,8 @@ let
 
       # Clipboard / thông báo
       clipboard)    noctalia msg panel-toggle clipboard ;;
+      # Launcher ở chế độ emoji (tiền tố /emo); launcher.auto_paste tự dán
+      emoji)        noctalia msg panel-toggle launcher /emo ;;
       dnd)          noctalia msg notification-dnd-toggle ;;
       mute-signal)  ${notify} -a shell "Chưa hỗ trợ trên Noctalia" "Tắt riêng thông báo Signal chỉ có ở bộ wayle (mako). Dùng Super+N (Không làm phiền)." ;;
 
@@ -162,7 +164,7 @@ let
       settings)     noctalia msg settings-toggle ;;
       dock)         noctalia msg dock-toggle ;;
 
-      *) echo "Dùng: shell-ctl autostart|lock|lock-suspend|power|clipboard|dnd|mute-signal|launcher|wall-pick|wall-next|wall-prev|wall-set <ảnh>|shot|settings|dock|bar-style [kiểu]  (bộ noctalia)" >&2; exit 2 ;;
+      *) echo "Dùng: shell-ctl autostart|lock|lock-suspend|power|clipboard|emoji|dnd|mute-signal|launcher|wall-pick|wall-next|wall-prev|wall-set <ảnh>|shot|settings|dock|bar-style [kiểu]  (bộ noctalia)" >&2; exit 2 ;;
     esac
   '';
 in {
