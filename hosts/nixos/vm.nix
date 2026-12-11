@@ -13,7 +13,20 @@ in
       package = pkgs.qemu_kvm;
       runAsRoot = true;
       swtpm.enable = true;
+      # virtiofs: chia sẻ 1 thư mục host vào VM (virt-manager → Add Hardware →
+      # Filesystem, driver virtiofs; Memory → bật shared memory)
+      vhostUserPackages = [ pkgs.virtiofsd ];
     };
+  };
+
+  # Ảnh VM nằm ở /mnt/build_cache (nvme1) cho đỡ chật ổ hệ thống.
+  # Bind mount nên đường dẫn /var/lib/libvirt/images giữ nguyên: không phải sửa
+  # cấu hình VM hay chuỗi snapshot (file qcow2 ghi đường dẫn tuyệt đối).
+  fileSystems."/var/lib/libvirt/images" = {
+    device  = "/mnt/build_cache/libvirt/images";
+    fsType  = "none";
+    options = [ "bind" ];
+    depends = [ "/mnt/build_cache" ];
   };
 
   virtualisation.podman = {
