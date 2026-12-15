@@ -18,6 +18,7 @@ in {
     ./nvidia.nix
     ./vpn.nix         # mọi VPN: WireGuard, OpenVPN, Pritunl, Proton
     ./secrets.nix     # sops-nix: bí mật mã hoá trong git → /run/secrets
+    ./hangar-https.nix  # Caddy: https://hangar|marina.michael-laptop... → Hangar qua tunnel
     ./hyprland.nix
     ./power.nix
   ];
