@@ -18,6 +18,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Bí mật mã hoá trong git → /run/secrets (hosts/nixos/secrets.nix)
+    sops-nix.url = "github:Mic92/sops-nix";
+    sops-nix.inputs.nixpkgs.follows = "nixpkgs";
+
     # nix-flatpak.url = "github:gmodena/nix-flatpak";
   };
 

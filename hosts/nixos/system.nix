@@ -17,6 +17,7 @@ in {
     ./ollama.nix
     ./nvidia.nix
     ./vpn.nix         # mọi VPN: WireGuard, OpenVPN, Pritunl, Proton
+    ./secrets.nix     # sops-nix: bí mật mã hoá trong git → /run/secrets
     ./hyprland.nix
     ./power.nix
   ];
